@@ -146,6 +146,7 @@ public static class BundleSchemas
         new("is_included", ArrowType.Boolean, true),
         new("workset", ArrowType.Utf8, true),
         new("transform", ArrowType.Utf8, true),
+        new("source_path", ArrowType.Utf8, true),
     };
 
     public static readonly ColumnSpec[] RevitViews =

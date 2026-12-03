@@ -89,6 +89,7 @@ struct RevitExternalLink {
   std::optional<bool> is_included;
   std::optional<std::string> workset;
   std::optional<std::string> transform;
+  std::optional<std::string> source_path;
 };
 
 // One revit_views row, in column order.

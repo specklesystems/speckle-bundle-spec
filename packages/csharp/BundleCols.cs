@@ -146,7 +146,8 @@ public static class BundleCols
         public const int IsIncluded = 4;
         public const int Workset = 5;
         public const int Transform = 6;
-        public const int ColumnCount = 7;
+        public const int SourcePath = 7;
+        public const int ColumnCount = 8;
     }
 
     public static class RevitViews

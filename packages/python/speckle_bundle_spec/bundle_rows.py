@@ -99,6 +99,7 @@ class RevitExternalLink:
     is_included: bool | None = None
     workset: str | None = None
     transform: str | None = None
+    source_path: str | None = None
 
 
 @dataclass(frozen=True)

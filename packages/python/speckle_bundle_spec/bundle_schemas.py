@@ -123,6 +123,7 @@ BY_TABLE: dict[str, list[ColumnSpec]] = {
         ColumnSpec("is_included", "bool", True),
         ColumnSpec("workset", "string", True),
         ColumnSpec("transform", "string", True),
+        ColumnSpec("source_path", "string", True),
     ],
     "revit_views": [
         ColumnSpec("element_id", "string", False),
