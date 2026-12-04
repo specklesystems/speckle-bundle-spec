@@ -154,7 +154,8 @@ inline std::shared_ptr<arrow::Schema> revitExternalLinksSchema() {
       arrow::field("view_specific", arrow::boolean()),
       arrow::field("is_included", arrow::boolean()),
       arrow::field("workset", arrow::utf8()),
-      arrow::field("transform", arrow::utf8())
+      arrow::field("transform", arrow::utf8()),
+      arrow::field("source_path", arrow::utf8())
   });
 }
 

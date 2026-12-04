@@ -132,7 +132,8 @@ inline constexpr int view_specific = 3;
 inline constexpr int is_included = 4;
 inline constexpr int workset = 5;
 inline constexpr int transform = 6;
-inline constexpr int columnCount = 7;
+inline constexpr int source_path = 7;
+inline constexpr int columnCount = 8;
 }  // namespace bundlespec::col::revit_external_links
 
 namespace bundlespec::col::revit_views {

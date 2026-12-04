@@ -82,6 +82,7 @@ export type RevitExternalLink = {
   isIncluded: boolean | null
   workset: string | null
   transform: string | null
+  sourcePath: string | null
 }
 
 /** One `revit_views` row, in column order. */
