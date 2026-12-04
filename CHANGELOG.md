@@ -6,8 +6,8 @@ of every package this repo publishes (see `VERSIONING.md`).
 ## unreleased (schema_version 1.6.0, additive)
 
 - `revit_external_links` gains `source_path` (nullable, appended): for an `rvt_link`
-  placement, where its supplied linked file is stored at its source, e.g. the Autodesk Docs
-  path from the project root. Lets a consumer show which file a linked model came from.
+  placement, where its supplied linked file is stored at its source, e.g.
+  `Autodesk Docs://<hub>/<project>/Project Files/…/<file>.rvt`. Lets a consumer show which file a linked model came from.
   Older bundles lack the column; a reader treats absent as NULL.
 
 ## schema_version 1.5.0 — revit_views, link workset and transform, more model health rows (additive)
