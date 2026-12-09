@@ -1,11 +1,11 @@
 // GENERATED FROM spec/bundle-spec.sql — DO NOT EDIT.
 // Run `npm run generate` (or node codegen/generate-all.mjs) to refresh.
-//! Speckle bundle vocabulary (schema_version 1.5.1).
+//! Speckle bundle vocabulary (schema_version 1.5.2).
 
 use std::fmt;
 
 /// The `meta.schema_version` a writer stamps into every bundle.
-pub const SCHEMA_VERSION: &str = "1.5.1";
+pub const SCHEMA_VERSION: &str = "1.5.2";
 
 /// An id that is retired or not defined by this version of the spec.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

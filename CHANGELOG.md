@@ -3,6 +3,11 @@
 Schema versions track `meta.schema_version` in `spec/bundle-spec.sql` — the semver
 of every package this repo publishes (see `VERSIONING.md`).
 
+## schema_version 1.5.2 — crates.io trusted publishing (tooling)
+
+- The Rust crate is published with crates.io trusted publishing (OIDC) instead of a
+  token. No schema or generated-code change beyond the version.
+
 ## schema_version 1.5.1 — revit_external_links.source_path, Rust crate (additive)
 
 - `revit_external_links` gains `source_path` (nullable, appended): for an `rvt_link`
