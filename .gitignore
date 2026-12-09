@@ -6,6 +6,8 @@ packages/ts/dist/
 packages/csharp/bin/
 packages/csharp/obj/
 packages/python/dist/
+packages/rust/target/
+packages/rust/Cargo.lock
 out/
 
 # Python

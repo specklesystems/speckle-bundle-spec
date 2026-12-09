@@ -15,6 +15,7 @@ packages/conformance/     @speckle/bundle-spec-conformance — validate-bundle b
 packages/python/          speckle-bundle-spec — pyproject.toml + speckle_bundle_spec/ (generated modules)
 packages/csharp/          Speckle.Bundle.Spec — csproj + generated *.cs
 packages/cpp/             header tarball — CMakeLists.txt + include/ (generated headers)
+packages/rust/            speckle-bundle-spec — Cargo.toml + src/ (generated modules, hand-written lib.rs)
 scripts/                  release gate, artifact build, consumer smoke (what CI runs)
 GLOSSARY.md               glossary — the ubiquitous language of the bundle
 docs/reference.md         human reference (generated)
@@ -41,6 +42,7 @@ Pin it exactly.
 | Python | `speckle-bundle-spec==1.5.0` — `from speckle_bundle_spec import Rel, SCHEMA_VERSION` (specklepy users keep `specklepy.bundle.spec`) |
 | .NET | `<PackageReference Include="Speckle.Bundle.Spec" Version="[1.5.0]" />` — namespace `Speckle.Bundle.Spec`, `BundleSpec.SchemaVersion` |
 | C++ (CMake ≥ 3.14) | `FetchContent_Declare(bundlespec URL https://github.com/specklesystems/speckle-bundle-spec/releases/download/1.5.0/speckle-bundle-spec-cpp-1.5.0.tar.gz URL_HASH SHA256=<from the .sha256 asset>)`, `FetchContent_MakeAvailable(bundlespec)`, link `bundlespec::bundlespec`; `bundlespec_VERSION` is the fetched version, `bundle_schemas.h` needs Arrow on the consumer's side |
+| Rust | `speckle-bundle-spec = "=1.5.0"` in `Cargo.toml` — `use speckle_bundle_spec::{Rel, NodeKind, SCHEMA_VERSION}`; no dependencies, the writer brings its own `arrow` / `parquet` |
 
 The private Verdaccio registry carries the two npm packages too (it does not proxy
 `@speckle/*`); the server resolves them from there like every other `@speckle/*` package.
@@ -58,7 +60,7 @@ scripts/build-artifacts.sh && scripts/smoke-artifacts.sh   # the PR dry build, l
 ```
 
 Requires the `duckdb` CLI on `PATH` (or set `DUCKDB_BIN`); the dry build also needs
-`uv`, `dotnet` and `cmake` with a C++17 compiler.
+`uv`, `dotnet`, `cargo` and `cmake` with a C++17 compiler.
 
 Releasing is tagging: `VERSIONING.md` has the bump checklist and what the release
 workflow does. `scripts/build-artifacts.sh <version>` + `scripts/smoke-artifacts.sh
@@ -67,7 +69,7 @@ workflow does. `scripts/build-artifacts.sh <version>` + `scripts/smoke-artifacts
 ## Building a consumer against an unreleased spec
 
 Native overrides, nothing bespoke — each points the consumer at your working copy. A
-checkout reports `0.0.0` (npm, .NET, CMake) or a hatch-vcs dev version (Python); exact pins
+checkout reports `0.0.0` (npm, .NET, CMake, Cargo) or a hatch-vcs dev version (Python); exact pins
 in the consumer are bypassed by every override below, not satisfied:
 
 - **npm**: `npm link` in `packages/ts` (after `npm run build`) and/or
@@ -83,11 +85,15 @@ in the consumer are bypassed by every override below, not satisfied:
 - **C++**: configure the consumer with
   `-DFETCHCONTENT_SOURCE_DIR_BUNDLESPEC=<path>/packages/cpp` — FetchContent uses that
   directory instead of downloading the tarball, hash check skipped.
+- **Rust**: a `[patch.crates-io] speckle-bundle-spec = { path = "<path>/packages/rust" }`
+  override in the consumer's `Cargo.toml` (loosen the consumer's `=x.y.z` pin while it is in
+  place: the checkout is `0.0.0`), or a git dependency on a commit:
+  `{ git = "https://github.com/specklesystems/speckle-bundle-spec", rev = "<sha>" }`.
 
 ## Rules
 
 - **Edit `spec/bundle-spec.sql`, never generated code.** CI (`npm run check`) fails on
-  stale output. Manifests (`package.json`, `pyproject.toml`, `.csproj`, `CMakeLists.txt`)
+  stale output. Manifests (`package.json`, `pyproject.toml`, `.csproj`, `CMakeLists.txt`, `Cargo.toml`)
   are hand-written and version-less.
 - **Retire ids in place, never reuse them** (`status='retired'`). Gaps are intentional.
 - Short semantics live in the spec (as columns); long-form rationale lives in `docs/rationale/`.

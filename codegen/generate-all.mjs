@@ -18,6 +18,11 @@ import { emitPythonSchemas } from './emit-python-schemas.mjs'
 import { emitPythonCols } from './emit-python-cols.mjs'
 import { emitPythonKinds } from './emit-python-kinds.mjs'
 import { emitPythonTables } from './emit-python-tables.mjs'
+import { emitRust } from './emit-rust.mjs'
+import { emitRustSchemas } from './emit-rust-schemas.mjs'
+import { emitRustCols } from './emit-rust-cols.mjs'
+import { emitRustKinds } from './emit-rust-kinds.mjs'
+import { emitRustTables } from './emit-rust-tables.mjs'
 import { emitDocs } from './emit-docs.mjs'
 
 const steps = [
@@ -40,6 +45,11 @@ const steps = [
   ['Python cols', emitPythonCols],
   ['Python nodes', emitPythonKinds],
   ['Python rows', emitPythonTables],
+  ['Rust enums', emitRust],
+  ['Rust schemas', emitRustSchemas],
+  ['Rust cols', emitRustCols],
+  ['Rust nodes', emitRustKinds],
+  ['Rust rows', emitRustTables],
   ['docs', emitDocs]
 ]
 for (const [label, fn] of steps) console.log(`  ${label.padEnd(11)} → ${fn()}`)

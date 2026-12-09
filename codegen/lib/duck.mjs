@@ -15,7 +15,8 @@ export const OUT = {
   sql: join(REPO, 'packages', 'ts', 'spec'),
   cpp: join(REPO, 'packages', 'cpp', 'include'),
   cs: join(REPO, 'packages', 'csharp'),
-  py: join(REPO, 'packages', 'python', 'speckle_bundle_spec')
+  py: join(REPO, 'packages', 'python', 'speckle_bundle_spec'),
+  rs: join(REPO, 'packages', 'rust', 'src')
 }
 
 export const { query, relTypes, nodeKinds, bundleFiles, tableColumns, schemaVersion } =

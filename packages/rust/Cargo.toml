@@ -1,0 +1,15 @@
+[package]
+name = "speckle-bundle-spec"
+# Stamped by scripts/build-artifacts.sh; the git tag is the version (VERSIONING.md).
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.100"
+description = "The Speckle bundle format vocabulary: relation and node-kind ids, per-table column schemas, and typed node and row models."
+license = "Apache-2.0"
+repository = "https://github.com/specklesystems/speckle-bundle-spec"
+readme = "README.md"
+keywords = ["speckle", "parquet", "schema", "aec"]
+categories = ["data-structures"]
+include = ["src/**", "tests/**", "README.md", "LICENSE"]
+
+[dependencies]

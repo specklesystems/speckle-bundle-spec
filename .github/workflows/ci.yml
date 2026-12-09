@@ -1,6 +1,6 @@
 name: CI
 
-# Regenerate-and-diff, the test suite, and a build of all five artifacts exercised the way
+# Regenerate-and-diff, the test suite, and a build of all six artifacts exercised the way
 # a consumer would (scripts/smoke-artifacts.sh). PRs build at 0.0.0; the release workflow
 # calls this same job with the tag, so a packaging break is caught by the PR, never by the
 # tag, and the published artifacts are the ones this job verified.
@@ -19,6 +19,7 @@ permissions: {}
 
 env:
   DUCKDB_VERSION: 1.5.5
+  RUST_VERSION: 1.100.1
 
 jobs:
   verify:
@@ -50,11 +51,23 @@ jobs:
           mkdir -p "$HOME/.local/bin" && unzip -q duckdb.zip -d "$HOME/.local/bin"
           duckdb --version
 
+      - name: Install the Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy --component rustfmt
+          rustup default "$RUST_VERSION"
+          cargo --version
+
       - run: npm ci
       - name: Generated code is in step with the spec
         run: npm run check
       - run: npm test
-      - name: Build all five artifacts
+      - name: Lint and test the Rust crate
+        working-directory: packages/rust
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+      - name: Build all six artifacts
         env:
           VERSION: ${{ inputs.version || '0.0.0' }}
         run: scripts/build-artifacts.sh "$VERSION"
