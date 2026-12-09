@@ -6,7 +6,7 @@ namespace Speckle.Bundle.Spec;
 
 public static class BundleSpec
 {
-    public const string SchemaVersion = "1.5.2";
+    public const string SchemaVersion = "1.5.3";
 }
 
 public enum Rel

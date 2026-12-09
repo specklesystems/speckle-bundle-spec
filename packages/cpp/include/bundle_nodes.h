@@ -40,7 +40,7 @@ struct Color {
 // A storey.
 struct Level {
   std::optional<std::string> name;
-  double elevation;
+  std::optional<double> elevation;
 };
 
 // Polymorphic grouping tree.

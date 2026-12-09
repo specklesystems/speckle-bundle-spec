@@ -29,7 +29,7 @@ fn one_of_each() -> Vec<Node> {
         Color { argb: 0x00FF_00FF }.into(),
         Level {
             name: Some("Level 1".into()),
-            elevation: 3.2,
+            elevation: Some(3.2),
         }
         .into(),
         Container {
@@ -63,7 +63,7 @@ fn a_kind_survives_the_trip_through_a_row() {
 fn into_row_fills_only_the_columns_the_kind_declares() {
     let row = Level {
         name: None,
-        elevation: 3.2,
+        elevation: Some(3.2),
     }
     .into_row(5);
     let expected = NodeRow {
@@ -102,6 +102,17 @@ fn a_null_in_a_required_column_is_rejected() {
             column: "transform"
         })
     );
+}
+
+#[test]
+fn a_level_without_an_elevation_is_a_valid_level() {
+    let level = Level {
+        name: Some("Level 1".into()),
+        elevation: None,
+    };
+    let row = level.clone().into_row(0);
+    assert_eq!(row.elevation, None);
+    assert_eq!(Node::try_from(row), Ok(Node::Level(level)));
 }
 
 #[test]

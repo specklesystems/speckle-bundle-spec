@@ -3,6 +3,18 @@
 Schema versions track `meta.schema_version` in `spec/bundle-spec.sql` — the semver
 of every package this repo publishes (see `VERSIONING.md`).
 
+## schema_version 1.5.3 — LEVEL elevation is optional
+
+- `node_kinds.columns` for LEVEL becomes `name?,elevation?`. 1.2.0 marked it mandatory,
+  but the Navisworks producers rebuild levels from Revit's per-element `Level` property
+  tab and write NULL when that tab carries no parseable `Elevation`, and the shared C++
+  writer has always accepted a level without one. The physical `nodes.elevation` column
+  was always nullable, so no existing bundle changes meaning.
+- Generated `Level` records now type elevation as optional (`std::optional<double>`,
+  `double?`, `float | None`, `number | null`, `Option<f64>`). Code that builds or reads a
+  `Level` needs that edit when it adopts this version. Consumers that sort storeys by
+  elevation must order NULL deterministically.
+
 ## schema_version 1.5.2 — crates.io trusted publishing (tooling)
 
 - The Rust crate is published with crates.io trusted publishing (OIDC) instead of a

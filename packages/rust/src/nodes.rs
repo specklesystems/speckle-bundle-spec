@@ -272,11 +272,11 @@ impl From<Color> for Node {
     }
 }
 
-/// A storey. Columns: `name?`, `elevation`.
+/// A storey. Columns: `name?`, `elevation?`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Level {
     pub name: Option<String>,
-    pub elevation: f64,
+    pub elevation: Option<f64>,
 }
 
 impl Level {
@@ -296,7 +296,7 @@ impl Level {
             roughness: None,
             emissive: None,
             ior: None,
-            elevation: Some(self.elevation),
+            elevation: self.elevation,
             gh_topology: None,
         }
     }
@@ -311,7 +311,7 @@ impl TryFrom<NodeRow> for Level {
         }
         Ok(Level {
             name: row.name,
-            elevation: required(row.elevation, NodeKind::Level, "elevation")?,
+            elevation: row.elevation,
         })
     }
 }

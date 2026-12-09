@@ -131,7 +131,7 @@ EOF
 cat > smoke/src/main.rs <<'EOF'
 use speckle_bundle_spec::{cols, schemas, Level, Node, NodeKind, SCHEMA_VERSION};
 fn main() {
-    let level = Level { name: None, elevation: 3.2 };
+    let level = Level { name: None, elevation: Some(3.2) };
     let row = level.clone().into_row(0);
     assert_eq!(row.kind, NodeKind::Level.id());
     assert_eq!(Node::try_from(row), Ok(Node::Level(level)));

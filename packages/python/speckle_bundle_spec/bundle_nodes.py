@@ -49,8 +49,8 @@ class Color:
 class Level:
     """A storey."""
 
-    elevation: float
     name: str | None = None
+    elevation: float | None = None
 
 
 @dataclass(frozen=True)
