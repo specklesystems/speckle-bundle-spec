@@ -5,7 +5,7 @@
 # Everything under .github/ is red whatever this file says. A pull request that
 # leaves this file unreadable fails the risk check.
 yellow:
-  # Release gate and the build of the published artifacts (npm, PyPI, NuGet, C++)
+  # Release gate and the build of the published artifacts (npm, PyPI, NuGet, C++, crates.io)
   - scripts/release-gate.mjs
   - scripts/build-artifacts.sh
   - scripts/smoke-artifacts.sh

@@ -5,7 +5,7 @@ How `schema_version` is bumped, where the number lives, and how a tag becomes a 
 ## One number everywhere
 
 `schema_version` **is** the package version — the semver string producers stamp into
-`{base}.envelope.meta.parquet`, the git tag, and the version of all five published
+`{base}.envelope.meta.parquet`, the git tag, and the version of all six published
 artifacts:
 
 | Artifact | Registry |
@@ -15,6 +15,7 @@ artifacts:
 | `speckle-bundle-spec` | PyPI |
 | `Speckle.Bundle.Spec` | nuget.org |
 | `speckle-bundle-spec-cpp-X.Y.Z.tar.gz` | GitHub Release asset |
+| `speckle-bundle-spec` (Rust crate) | crates.io |
 
 One number answers both "what vocabulary was this bundle written against" and "what do I
 pin". Consequence, accepted on purpose: a validator, harness or docs fix is a **patch
@@ -24,7 +25,7 @@ There is no second versioning scheme for the tooling.
 The number lives in exactly one tracked file: the `meta` row of `spec/bundle-spec.sql`.
 No manifest carries it — `packages/*/package.json` say `0.0.0`, the csproj has no
 `<Version>`, `pyproject.toml` is `dynamic` (hatch-vcs), `CMakeLists.txt` reads a `VERSION`
-file that only the release tarball contains. `scripts/build-artifacts.sh <version>` stamps
+file that only the release tarball contains, `Cargo.toml` says `0.0.0`. `scripts/build-artifacts.sh <version>` stamps
 every artifact at build time: the tag on a release, `0.0.0` on a PR build, and the release
 gate refuses a tag that is not the `meta` row's value.
 
@@ -62,14 +63,14 @@ Between releases, log changes under `## unreleased (schema_version <next>, addit
    `## schema_version <x.y.z> — <title>`. The release gate refuses a tag while an
    `## unreleased (schema_version <x.y.z>…)` heading exists or the released section is
    missing.
-4. `README.md` — the install table (`@…@<x.y.z>`, `==<x.y.z>`, `[<x.y.z>]`, the Release
+4. `README.md` — the install table (`@…@<x.y.z>`, `==<x.y.z>`, `[<x.y.z>]`, `"=<x.y.z>"`, the Release
    tarball URL) and the "current vocabulary (schema_version <x.y.z>)" line at the bottom —
    and the `GLOSSARY.md` `schema_version` entry. Prose only; nothing guards it — grep for
    the old string.
 5. `npm test && npm run check` — the release-gate test (the repo passes its own gate at
    `<x.y.z>`) and no generated-code drift. `scripts/build-artifacts.sh <x.y.z> &&
    scripts/smoke-artifacts.sh <x.y.z>` is what CI runs if you want it locally (needs uv,
-   dotnet, cmake + a C++ compiler).
+   dotnet, cargo, cmake + a C++ compiler).
 6. One commit (e.g. `chore: release <x.y.z>`), PR, merge.
 
 ## Release: the tag is the release
@@ -89,12 +90,13 @@ carry the C++ tarball (`1.4.0` lost it this way). The workflow creates the relea
    `CHANGELOG.md` has `## schema_version <x.y.z>` and no
    `## unreleased (schema_version <x.y.z>…)`.
 2. **Verify** — the PR workflow (`ci.yml`) called with the tag: regenerate-and-diff, the
-   test suite, the build of all five artifacts stamped with the tag and the consumer smoke
+   test suite, the build of all six artifacts stamped with the tag and the consumer smoke
    of each (`scripts/smoke-artifacts.sh`), which checks both the package version and the
    generated `SCHEMA_VERSION` constants.
 3. **Publish**, one job per target, all from the artifacts the verify job built: npmjs
    (OIDC trusted publishing, provenance) and Verdaccio over Tailscale (`speckledevbot`'s
-   `NPM_TOKEN`); PyPI (OIDC); nuget.org (OIDC via `NuGet/login`, `NUGET_USER`); a GitHub
+   `NPM_TOKEN`); PyPI (OIDC); nuget.org (OIDC via `NuGet/login`, `NUGET_USER`); crates.io (`CRATES_TOKEN`,
+   `cargo publish` of the stamped sources); a GitHub
    Release whose notes are the changelog section, created with the C++ tarball and its
    `.sha256` in one step (draft → upload → publish, as immutable releases require).
 
@@ -102,8 +104,8 @@ Every gate runs before the first publish. If one registry fails after others suc
 **re-run the failed job(s)** of that same workflow run (Actions → the run → "Re-run failed
 jobs"); never delete or move the tag, and never re-tag the same version. Registries do
 not accept a second upload of a version, so a successful job re-run is a no-op where the
-registry allows it (nuget `--skip-duplicate`, a GitHub Release that already carries the
-tarball) and a refused duplicate elsewhere — both mean "already there". The one
+registry allows it (nuget `--skip-duplicate`, a crates.io version that already exists, a
+GitHub Release that already carries the tarball) and a refused duplicate elsewhere — both mean "already there". The one
 unrecoverable case: a GitHub Release published without the tarball (someone created it
 by hand) — the job fails on purpose, and the C++ target starts at the next patch.
 

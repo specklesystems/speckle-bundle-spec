@@ -3,12 +3,18 @@
 Schema versions track `meta.schema_version` in `spec/bundle-spec.sql` — the semver
 of every package this repo publishes (see `VERSIONING.md`).
 
-## unreleased (schema_version 1.6.0, additive)
+## schema_version 1.5.1 — revit_external_links.source_path, Rust crate (additive)
 
 - `revit_external_links` gains `source_path` (nullable, appended): for an `rvt_link`
   placement, where its supplied linked file is stored at its source, e.g.
   `Autodesk Docs://<hub>/<project>/Project Files/…/<file>.rvt`. Lets a consumer show which file a linked model came from.
   Older bundles lack the column; a reader treats absent as NULL.
+- New Rust crate `speckle-bundle-spec` (crates.io, `packages/rust/`), with no dependencies:
+  the `Rel` / `NodeKind` ids and catalog rows, per-table column descriptors and column
+  indices, and a struct per node kind and row-shaped table. It also carries `NodeRow` and
+  a generated mapping between it and each node kind, in both directions, so a writer or
+  reader never hand-codes which `nodes` columns a kind fills. No schema change.
+- The repository carries its `LICENSE` (Apache-2.0); the Rust crate ships it.
 
 ## schema_version 1.5.0 — revit_views, link workset and transform, more model health rows (additive)
 

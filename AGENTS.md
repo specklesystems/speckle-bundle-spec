@@ -6,8 +6,8 @@ Repo vocabulary and architecture: `GLOSSARY.md` — read it first.
 
 ## Layout and release (ADR-0004)
 
-Codegen writes into `packages/{ts,conformance,python,csharp,cpp}/`; each is what
-ships (npm, PyPI, nuget.org, GitHub Release) at the one version that is
+Codegen writes into `packages/{ts,conformance,python,csharp,cpp,rust}/`; each is what
+ships (npm, PyPI, nuget.org, GitHub Release, crates.io) at the one version that is
 `meta.schema_version` — the git tag. Manifests there are hand-written, never
 generated, and carry no version: `scripts/build-artifacts.sh <version>` stamps the
 tag at build time (`0.0.0` on PR builds) and `scripts/release-gate.mjs` refuses a tag

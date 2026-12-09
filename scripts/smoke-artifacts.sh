@@ -3,7 +3,7 @@
 # ecosystem's artifact is consumed from a scratch project outside the repo. Every package
 # must report <version> (what build-artifacts.sh stamped) and every generated constant must
 # report the SQL meta.schema_version; the release gate makes the two equal on a tag.
-# Needs node, uv, dotnet, cmake + a C++17 compiler and the duckdb CLI.
+# Needs node, uv, dotnet, cmake + a C++17 compiler, cargo and the duckdb CLI.
 #   scripts/smoke-artifacts.sh <version>
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -115,5 +115,36 @@ cmake --build build >build.log 2>&1 || { cat build.log; exit 1; }
 expect "bundlespec::kSchemaVersion" "$SCHEMA" "$(./build/smoke)"
 cd "$REPO"
 
+echo "== rust: depend on the packed .crate from a scratch crate"
+mkdir "$SCRATCH/rust" && cd "$SCRATCH/rust"
+tar -xzf "$REPO/out/rust/speckle-bundle-spec-$VERSION.crate"
+mkdir -p smoke/src
+cat > smoke/Cargo.toml <<EOF
+[package]
+name = "smoke"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+speckle-bundle-spec = { path = "../speckle-bundle-spec-$VERSION", version = "=$VERSION" }
+EOF
+cat > smoke/src/main.rs <<'EOF'
+use speckle_bundle_spec::{cols, schemas, Level, Node, NodeKind, SCHEMA_VERSION};
+fn main() {
+    let level = Level { name: None, elevation: 3.2 };
+    let row = level.clone().into_row(0);
+    assert_eq!(row.kind, NodeKind::Level.id());
+    assert_eq!(Node::try_from(row), Ok(Node::Level(level)));
+    assert_eq!(schemas::NODES.len(), cols::nodes::COLUMN_COUNT);
+    println!("{SCHEMA_VERSION}");
+}
+EOF
+cd smoke
+expect "speckle-bundle-spec crate version (resolved at exactly =$VERSION)" "$VERSION" "$(cargo metadata --format-version 1 --offline | node -e "
+  const meta = JSON.parse(require('node:fs').readFileSync(0, 'utf8'))
+  console.log(meta.packages.find((p) => p.name === 'speckle-bundle-spec').version)")"
+expect "speckle_bundle_spec::SCHEMA_VERSION" "$SCHEMA" "$(cargo run --quiet --offline)"
+cd "$REPO"
+
 echo
-echo "smoke: all five artifacts report package version $VERSION, schema_version $SCHEMA"
+echo "smoke: all six artifacts report package version $VERSION, schema_version $SCHEMA"
