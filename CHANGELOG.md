@@ -7,6 +7,8 @@ of every package this repo publishes (see `VERSIONING.md`).
 
 - The Rust crate is published with crates.io trusted publishing (OIDC) instead of a
   token. No schema or generated-code change beyond the version.
+- 1.5.1 has no C++ header tarball (its GitHub Release was published without one and
+  releases are immutable); C++ consumers take 1.5.2.
 
 ## schema_version 1.5.1 — revit_external_links.source_path, Rust crate (additive)
 
