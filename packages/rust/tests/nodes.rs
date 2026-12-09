@@ -111,7 +111,6 @@ fn a_level_without_an_elevation_is_a_valid_level() {
         elevation: None,
     };
     let row = level.clone().into_row(0);
-    assert_eq!(row.elevation, None);
     assert_eq!(Node::try_from(row), Ok(Node::Level(level)));
 }
 

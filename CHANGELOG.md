@@ -11,9 +11,13 @@ of every package this repo publishes (see `VERSIONING.md`).
   writer has always accepted a level without one. The physical `nodes.elevation` column
   was always nullable, so no existing bundle changes meaning.
 - Generated `Level` records now type elevation as optional (`std::optional<double>`,
-  `double?`, `float | None`, `number | null`, `Option<f64>`). Code that builds or reads a
-  `Level` needs that edit when it adopts this version. Consumers that sort storeys by
-  elevation must order NULL deterministically.
+  `double?`, `float | None`, `number | null`, `Option<f64>`). Rust, C++ and TypeScript
+  code that builds or reads a `Level` needs that edit when it adopts this version. C# and
+  Python still compile unchanged, so a reader there must remove its own "elevation is
+  required" check by hand, or it keeps rejecting such levels.
+- Python: the `Level` dataclass fields are now ordered `name, elevation` (optional fields
+  come last), so a positional `Level(3.2, "L1")` swaps them. Pass keywords.
+- Consumers that sort storeys by elevation must order NULL deterministically.
 
 ## schema_version 1.5.2 — crates.io trusted publishing (tooling)
 

@@ -123,7 +123,7 @@ COMMENT ON COLUMN nodes.argb IS 'MATERIAL/COLOR packed colour.';
 COMMENT ON COLUMN nodes.opacity IS 'MATERIAL alpha (0-1). MATERIAL-only — a COLOR node carries alpha in its argb alpha byte.';
 COMMENT ON COLUMN nodes.emissive IS 'MATERIAL packed emissive colour (ARGB). NULL = no emission (producers normalize black RGB to NULL); consumers default NULL to black [ENG-8791].';
 COMMENT ON COLUMN nodes.ior IS 'MATERIAL index of refraction (PBR scalar, typically 1.0–2.5); NULL = unset [ENG-8791].';
-COMMENT ON COLUMN nodes.elevation IS 'LEVEL height — lets the scene tree order storeys architecturally. NULL = the source authored no elevation (e.g. a Navisworks level tab without one).';
+COMMENT ON COLUMN nodes.elevation IS 'LEVEL height — lets the scene tree order storeys architecturally. NULL = the source authored no elevation.';
 COMMENT ON COLUMN nodes.gh_topology IS 'Grasshopper collection topologies. i.e. 0-1 0;0-1 to keep them as source on receive.';
 
 CREATE TABLE relations (
