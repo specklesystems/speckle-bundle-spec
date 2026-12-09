@@ -3,7 +3,7 @@
 Schema versions track `meta.schema_version` in `spec/bundle-spec.sql` — the semver
 of every package this repo publishes (see `VERSIONING.md`).
 
-## unreleased (schema_version 1.6.0, additive)
+## schema_version 1.5.1 — revit_external_links.source_path, Rust crate (additive)
 
 - `revit_external_links` gains `source_path` (nullable, appended): for an `rvt_link`
   placement, where its supplied linked file is stored at its source, e.g.
