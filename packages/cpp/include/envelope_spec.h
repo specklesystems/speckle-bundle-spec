@@ -5,7 +5,7 @@
 
 namespace bundlespec {
 
-constexpr const char* kSchemaVersion = "1.5.1";
+constexpr const char* kSchemaVersion = "1.5.2";
 
 enum class Rel : int {
   DISPLAY = 1,

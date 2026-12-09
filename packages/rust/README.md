@@ -1,7 +1,12 @@
 # speckle-bundle-spec
 
-The Speckle bundle format vocabulary for Rust, generated from the executable spec in
-[speckle-bundle-spec](https://github.com/specklesystems/speckle-bundle-spec):
+The official schema of the [Speckle](https://speckle.systems) bundle format, published by
+Speckle (AEC Systems Ltd). A bundle is the set of Parquet tables a Speckle model version
+is stored and exchanged as; the format is described in the
+[Speckle developer docs](https://docs.speckle.systems/developers/building-integrations/bundles).
+
+This crate is the bundle format vocabulary for Rust, generated from the executable spec in
+[specklesystems/speckle-bundle-spec](https://github.com/specklesystems/speckle-bundle-spec):
 `Rel` / `NodeKind` enums, the `REL_TYPES` / `NODE_KINDS` catalog rows a producer ships,
 per-table column descriptors (`schemas`), column-index constants (`cols`), and one struct
 per node kind and row-shaped table.

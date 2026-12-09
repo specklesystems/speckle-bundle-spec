@@ -27,7 +27,6 @@ the package; bumps are human-reviewed pull requests, one per consumer.
   `.github/workflows/release.yml` publishes on tag `X.Y.Z` with OIDC trusted publishing
   and re-runs per registry on partial failure.
 - `packages/rust/` (crates.io) follows the same rule for a language added after the
-  decision. One exception, until the crate exists: crates.io configures a trusted
-  publisher only on an existing crate, so the release that creates it publishes with the
-  `CRATES_TOKEN` secret, and the release after it moves to OIDC and drops the secret.
+  decision. Only 1.5.1, the release that created the crate, published it with a token:
+  crates.io configures a trusted publisher only on an existing crate.
 - A tooling-only fix is a patch release of the same version (`VERSIONING.md`).

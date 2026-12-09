@@ -95,8 +95,8 @@ carry the C++ tarball (`1.4.0` lost it this way). The workflow creates the relea
    generated `SCHEMA_VERSION` constants.
 3. **Publish**, one job per target, all from the artifacts the verify job built: npmjs
    (OIDC trusted publishing, provenance) and Verdaccio over Tailscale (`speckledevbot`'s
-   `NPM_TOKEN`); PyPI (OIDC); nuget.org (OIDC via `NuGet/login`, `NUGET_USER`); crates.io (`CRATES_TOKEN`,
-   `cargo publish` of the stamped sources); a GitHub
+   `NPM_TOKEN`); PyPI (OIDC); nuget.org (OIDC via `NuGet/login`, `NUGET_USER`); crates.io (OIDC via
+   `rust-lang/crates-io-auth-action`, `cargo publish` of the stamped sources); a GitHub
    Release whose notes are the changelog section, created with the C++ tarball and its
    `.sha256` in one step (draft → upload → publish, as immutable releases require).
 
