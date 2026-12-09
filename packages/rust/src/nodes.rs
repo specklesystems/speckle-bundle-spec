@@ -70,7 +70,7 @@ pub struct Definition {
 }
 
 impl Definition {
-    /// The `nodes` row for this DEFINITION under the dense id `id`.
+    /// The `nodes` row for this DEFINITION with node K`id`.
     pub fn into_row(self, id: i32) -> NodeRow {
         NodeRow {
             id,
@@ -121,7 +121,7 @@ pub struct Instance {
 }
 
 impl Instance {
-    /// The `nodes` row for this INSTANCE under the dense id `id`.
+    /// The `nodes` row for this INSTANCE with node K`id`.
     pub fn into_row(self, id: i32) -> NodeRow {
         NodeRow {
             id,
@@ -177,7 +177,7 @@ pub struct Material {
 }
 
 impl Material {
-    /// The `nodes` row for this MATERIAL under the dense id `id`.
+    /// The `nodes` row for this MATERIAL with node K`id`.
     pub fn into_row(self, id: i32) -> NodeRow {
         NodeRow {
             id,
@@ -231,7 +231,7 @@ pub struct Color {
 }
 
 impl Color {
-    /// The `nodes` row for this COLOR under the dense id `id`.
+    /// The `nodes` row for this COLOR with node K`id`.
     pub fn into_row(self, id: i32) -> NodeRow {
         NodeRow {
             id,
@@ -280,7 +280,7 @@ pub struct Level {
 }
 
 impl Level {
-    /// The `nodes` row for this LEVEL under the dense id `id`.
+    /// The `nodes` row for this LEVEL with node K`id`.
     pub fn into_row(self, id: i32) -> NodeRow {
         NodeRow {
             id,
@@ -332,7 +332,7 @@ pub struct Container {
 }
 
 impl Container {
-    /// The `nodes` row for this CONTAINER under the dense id `id`.
+    /// The `nodes` row for this CONTAINER with node K`id`.
     pub fn into_row(self, id: i32) -> NodeRow {
         NodeRow {
             id,
@@ -399,7 +399,7 @@ impl Node {
         }
     }
 
-    /// The `nodes` row for this node under the dense id `id`.
+    /// The `nodes` row for this node with node K`id`.
     pub fn into_row(self, id: i32) -> NodeRow {
         match self {
             Node::Definition(node) => node.into_row(id),

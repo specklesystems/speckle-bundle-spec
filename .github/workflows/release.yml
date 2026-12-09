@@ -186,11 +186,12 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_TOKEN }}
         run: |
           if [ -z "${CARGO_REGISTRY_TOKEN}" ]; then echo "CRATES_TOKEN is empty"; exit 1; fi
-          if curl -fsS -o /dev/null -A "speckle-bundle-spec-release" "https://crates.io/api/v1/crates/speckle-bundle-spec/$GITHUB_REF_NAME"; then
-            echo "speckle-bundle-spec $GITHUB_REF_NAME is already on crates.io"
-            exit 0
-          fi
-          cargo publish --manifest-path out/rust/crate/Cargo.toml
+          status="$(curl -sS -o /dev/null -w '%{http_code}' -A "speckle-bundle-spec-release" "https://crates.io/api/v1/crates/speckle-bundle-spec/$GITHUB_REF_NAME")"
+          case "$status" in
+            200) echo "speckle-bundle-spec $GITHUB_REF_NAME is already on crates.io"; exit 0 ;;
+            404) cargo publish --manifest-path out/rust/crate/Cargo.toml ;;
+            *) echo "::error::crates.io answered $status for the version lookup; re-run this job"; exit 1 ;;
+          esac
 
   github-release:
     name: GitHub Release (C++ tarball + sha256)

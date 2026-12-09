@@ -67,7 +67,7 @@ ${fields}
 }
 
 impl ${type} {
-    /// The \`nodes\` row for this ${k.name} under the dense id \`id\`.
+    /// The \`nodes\` row for this ${k.name} with node K\`id\`.
     pub fn into_row(self, id: i32) -> NodeRow {
         NodeRow {
             id,
@@ -164,7 +164,7 @@ ${types.map((t) => `            Node::${t}(_) => NodeKind::${t},`).join('\n')}
         }
     }
 
-    /// The \`nodes\` row for this node under the dense id \`id\`.
+    /// The \`nodes\` row for this node with node K\`id\`.
     pub fn into_row(self, id: i32) -> NodeRow {
         match self {
 ${types.map((t) => `            Node::${t}(node) => node.into_row(id),`).join('\n')}
