@@ -33,7 +33,7 @@ export type Color = {
 /** A storey. */
 export type Level = {
   name: string | null
-  elevation: number
+  elevation: number | null
 }
 
 /** Polymorphic grouping tree. */

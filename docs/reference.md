@@ -1,5 +1,5 @@
 <!-- GENERATED FROM spec/bundle-spec.sql — DO NOT EDIT. Run npm run generate. -->
-# Speckle bundle format — reference (schema_version 1.5.2)
+# Speckle bundle format — reference (schema_version 1.5.3)
 
 Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/rationale/`.
 
@@ -46,7 +46,7 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | 2 | **INSTANCE** | 🟢 live | transform,units?,def_ref | · | A placement / occurrence. — *Carries the composed transform; bulk-scanned on load.* |
 | 3 | **MATERIAL** | 🟢 live | name?,argb,opacity,metalness,roughness,emissive?,ior? | · | Full-PBR render asset. — *Target of HAS_MATERIAL. name is the authored host material name (nullable) — receivers recreate the host material under it instead of a colour-derived placeholder. emissive/ior complete the universal PBR scalar set [ENG-8791].* |
 | 4 | **COLOR** | 🟢 live | argb | · | Raw colour override. — *Target of HAS_COLOR; a SEPARATE viewer render mode from MATERIAL (an object can carry both). Colour only — alpha rides the argb byte, so opacity stays MATERIAL-only.* |
-| 5 | **LEVEL** | 🟢 live | name?,elevation | · | A storey. — *Target of ON_LEVEL; elevation drives architectural ordering.* |
+| 5 | **LEVEL** | 🟢 live | name?,elevation? | · | A storey. — *Target of ON_LEVEL; elevation drives architectural ordering.* |
 | 6 | **COLLECTION** | ⚪ retired | · | · | Authored layer/collection node. — *Retired in v5: folded into CONTAINER (subtype=Collection).* |
 | 7 | **CONTAINER** | 🟢 live | name?,def_ref?,subtype,gh_topology? | Collection,Layer,Folder,Model,MEP System,Network,Group | Polymorphic grouping tree. — *The single grouping node; subtype is its only discriminator. Targets of IN_COLLECTION / IN_MODEL / IN_SYSTEM / IN_GROUP; src of NODE_HAS_MATERIAL / NODE_HAS_COLOR (layer/tag appearance).* |
 
@@ -154,7 +154,7 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | roughness | DOUBLE | · |
 | emissive | INTEGER | MATERIAL packed emissive colour (ARGB). NULL = no emission (producers normalize black RGB to NULL); consumers default NULL to black [ENG-8791]. |
 | ior | DOUBLE | MATERIAL index of refraction (PBR scalar, typically 1.0–2.5); NULL = unset [ENG-8791]. |
-| elevation | DOUBLE | LEVEL height — lets the scene tree order storeys architecturally. |
+| elevation | DOUBLE | LEVEL height — lets the scene tree order storeys architecturally. NULL = the source authored no elevation. |
 | gh_topology | VARCHAR | Grasshopper collection topologies. i.e. 0-1 0;0-1 to keep them as source on receive. |
 
 ### `object_type`

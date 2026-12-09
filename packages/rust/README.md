@@ -28,7 +28,7 @@ row:
 ```rust
 use speckle_bundle_spec::{Level, Node, NodeRow};
 
-let row: NodeRow = Level { name: Some("Level 1".into()), elevation: 3.2 }.into_row(0);
+let row: NodeRow = Level { name: Some("Level 1".into()), elevation: Some(3.2) }.into_row(0);
 let node = Node::try_from(row)?; // Node::Level(..)
 ```
 

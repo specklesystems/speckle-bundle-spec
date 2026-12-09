@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════════
---  Speckle bundle format — SINGLE SOURCE OF TRUTH   (schema_version 1.5.2)
+--  Speckle bundle format — SINGLE SOURCE OF TRUTH   (schema_version 1.5.3)
 -- ════════════════════════════════════════════════════════════════════════════
 --  This file IS the spec. It is executable DuckDB SQL:
 --    • CREATE TABLE …            → the shape of every parquet in the bundle
@@ -35,7 +35,7 @@
 -- schema_version is the semver of this spec (== package.json version) so one string, not two numbers, names the vocabulary.
 CREATE TABLE meta (schema_version VARCHAR NOT NULL, produced_by VARCHAR NOT NULL,
                    producer_version VARCHAR, sdk_name VARCHAR, sdk_version VARCHAR, migrated_from_schema_version INTEGER);
-INSERT INTO meta VALUES ('1.5.2', 'speckle-bundle-spec', NULL, NULL, NULL, NULL);
+INSERT INTO meta VALUES ('1.5.3', 'speckle-bundle-spec', NULL, NULL, NULL, NULL);
 COMMENT ON COLUMN meta.schema_version IS 'Semver of the spec this bundle was written against; equals the speckle-bundle-spec package version.';
 
 -- ════════════════════════════════════════════════════════════════════════════
@@ -123,7 +123,7 @@ COMMENT ON COLUMN nodes.argb IS 'MATERIAL/COLOR packed colour.';
 COMMENT ON COLUMN nodes.opacity IS 'MATERIAL alpha (0-1). MATERIAL-only — a COLOR node carries alpha in its argb alpha byte.';
 COMMENT ON COLUMN nodes.emissive IS 'MATERIAL packed emissive colour (ARGB). NULL = no emission (producers normalize black RGB to NULL); consumers default NULL to black [ENG-8791].';
 COMMENT ON COLUMN nodes.ior IS 'MATERIAL index of refraction (PBR scalar, typically 1.0–2.5); NULL = unset [ENG-8791].';
-COMMENT ON COLUMN nodes.elevation IS 'LEVEL height — lets the scene tree order storeys architecturally.';
+COMMENT ON COLUMN nodes.elevation IS 'LEVEL height — lets the scene tree order storeys architecturally. NULL = the source authored no elevation.';
 COMMENT ON COLUMN nodes.gh_topology IS 'Grasshopper collection topologies. i.e. 0-1 0;0-1 to keep them as source on receive.';
 
 CREATE TABLE relations (
@@ -454,7 +454,7 @@ INSERT INTO node_kinds
   (2, 'INSTANCE',    'live',    'transform,units?,def_ref',               NULL,                                 'A placement / occurrence.',          'Carries the composed transform; bulk-scanned on load.'),
   (3, 'MATERIAL',    'live',    'name?,argb,opacity,metalness,roughness,emissive?,ior?', NULL,                     'Full-PBR render asset.',             'Target of HAS_MATERIAL. name is the authored host material name (nullable) — receivers recreate the host material under it instead of a colour-derived placeholder. emissive/ior complete the universal PBR scalar set [ENG-8791].'),
   (4, 'COLOR',       'live',    'argb',                                   NULL,                                 'Raw colour override.',               'Target of HAS_COLOR; a SEPARATE viewer render mode from MATERIAL (an object can carry both). Colour only — alpha rides the argb byte, so opacity stays MATERIAL-only.'),
-  (5, 'LEVEL',       'live',    'name?,elevation',                        NULL,                                 'A storey.',                          'Target of ON_LEVEL; elevation drives architectural ordering.'),
+  (5, 'LEVEL',       'live',    'name?,elevation?',                       NULL,                                 'A storey.',                          'Target of ON_LEVEL; elevation drives architectural ordering.'),
   (6, 'COLLECTION',  'retired', NULL,                                     NULL,                                 'Authored layer/collection node.',    'Retired in v5: folded into CONTAINER (subtype=Collection).'),
   (7, 'CONTAINER',   'live',    'name?,def_ref?,subtype,gh_topology?',  'Collection,Layer,Folder,Model,MEP System,Network,Group','Polymorphic grouping tree.',         'The single grouping node; subtype is its only discriminator. Targets of IN_COLLECTION / IN_MODEL / IN_SYSTEM / IN_GROUP; src of NODE_HAS_MATERIAL / NODE_HAS_COLOR (layer/tag appearance).');
 
