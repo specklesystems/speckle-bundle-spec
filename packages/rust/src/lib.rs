@@ -1,5 +1,8 @@
-//! The Speckle bundle format vocabulary, generated from the executable spec in
-//! [speckle-bundle-spec](https://github.com/specklesystems/speckle-bundle-spec).
+//! The official schema of the [Speckle](https://speckle.systems) bundle format, generated
+//! from the executable spec in
+//! [speckle-bundle-spec](https://github.com/specklesystems/speckle-bundle-spec). The format
+//! is described in the
+//! [Speckle developer docs](https://docs.speckle.systems/developers/building-integrations/bundles).
 //!
 //! - [`SCHEMA_VERSION`], the [`Rel`] and [`NodeKind`] ids, and the catalog rows a
 //!   producer ships ([`REL_TYPES`], [`NODE_KINDS`]).
