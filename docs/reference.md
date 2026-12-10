@@ -37,6 +37,7 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | 28 | **NODE_HAS_MATERIAL** | node → node | 🟢 live | managed | · | Node → MATERIAL node (container appearance). — *The authored layer/tag render material (Rhino layer material, AutoCAD/Civil3D layer material, SketchUp tag material) — the assignment receivers restore on the rebuilt container, which the member-geometry flatten [ENG-9108] erased before this rel existed. Weakest tier of the material ladder (FILL semantics, rel 26): geometry HAS_MATERIAL wins, then OBJECT_HAS_MATERIAL, then the container's NODE_HAS_MATERIAL reached via the object's membership edge (IN_COLLECTION). Producers keep flattening the inherited material onto member geometry so render-only consumers never need the ladder walk; this edge carries the authored source of that flatten.* |
 | 29 | **NODE_HAS_COLOR** | node → node | 🟢 live | managed | · | Node → COLOR node (container display colour). — *Layer/tag display colour as a first-class edge, the colour twin of NODE_HAS_MATERIAL and — like it — the weakest tier: colour resolves object > geometry > container (the container edge is the ByLayer default that applies when nothing more specific does, so OBJECT_HAS_COLOR's override precedence, rel 27, is untouched). Supersedes the argb managed producers stamped directly on CONTAINER rows — an undocumented carrier; consumers prefer this edge and keep reading CONTAINER argb as the fallback for older bundles.* |
 | 30 | **CENTERLINE** | object → geometry | 🟢 live | managed | ordinal | Object → its centerline / axis. — *The axis a run or member follows, distinct from the shell that renders it. Downstream routing, length take-off, clash lines and single-line drawings all need the curve, not the tessellated tube. TWO SHAPES, both under one rel because a consumer asking "where is the axis" does not care which: (a) the element's own authored location curve, for anything placed along a curve — a duct, pipe, conduit or tray IS its centerline, and a framing member's axis is the same datum; (b) for a point-placed MEP fitting (elbow, tee, cross, transition), which has no location curve at all, ONE SEGMENT PER CONNECTOR from the connector to the fitting's node — what a single-line drawing draws, and the only shape that survives a branch, where no single curve can. ord is the branch index, so (b) is multi-valued and ordered. CAVEAT on (a): for some families the authored curve is not literally the centre — a Revit wall's location line follows its Location Line type parameter and may be a core or finish face. STRICTLY NOT a render edge, which is why it is its own rel rather than a role on DISPLAY (1): a consumer drawing every geometry-target rel would draw the axis through the middle of the duct.* |
+| 31 | **HAS_TEXTURED_MATERIAL** | geometry → textured_material | 🟢 live | managed | · | Geometry → textured material. — *Image-based appearance, assigned on MESH GEOMETRY ONLY (geometries.type = mesh — nothing else carries texture coordinates): there is no object, instance or container twin, so a producer flattens an inherited textured material onto the member geometry. dst is a textured_materials.id (the textured-material K-space), not a node. Independent of HAS_MATERIAL (5): a geometry may carry either, both or neither, and a consumer picks one to draw — nothing is multiplied or tinted across them. At most one per geometry.* |
 
 ## Node kinds (`node_kinds`)
 
@@ -49,6 +50,16 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | 5 | **LEVEL** | 🟢 live | name?,elevation? | · | A storey. — *Target of ON_LEVEL; elevation drives architectural ordering.* |
 | 6 | **COLLECTION** | ⚪ retired | · | · | Authored layer/collection node. — *Retired in v5: folded into CONTAINER (subtype=Collection).* |
 | 7 | **CONTAINER** | 🟢 live | name?,def_ref?,subtype,gh_topology? | Collection,Layer,Folder,Model,MEP System,Network,Group | Polymorphic grouping tree. — *The single grouping node; subtype is its only discriminator. Targets of IN_COLLECTION / IN_MODEL / IN_SYSTEM / IN_GROUP; src of NODE_HAS_MATERIAL / NODE_HAS_COLOR (layer/tag appearance).* |
+
+## Wrap modes (`wrap_modes`)
+
+Values of `textures.wrap_u` / `wrap_v`. Spec-only: not shipped in the bundle.
+
+| id | name | status | description |
+|---|---|---|---|
+| 0 | **REPEAT** | 🟢 live | Tile: the texture repeats outside 0..1. The default when wrap_u / wrap_v is NULL. |
+| 1 | **CLAMP** | 🟢 live | Clamp to edge: coordinates outside 0..1 take the nearest edge texel. |
+| 2 | **MIRRORED_REPEAT** | 🟢 live | Tile, mirroring every other repeat. |
 
 ## Bundle manifest (`bundle_files`)
 
@@ -74,6 +85,9 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | `revit_warnings` | `{base}.eav.revit_warnings.parquet` | no | no | no | OPTIONAL authoring-tool warnings persisted in the source document, one row per (warning, offending element), with the tool's display text (FEA-576). |
 | `revit_external_links` | `{base}.eav.revit_external_links.parquet` | no | no | no | OPTIONAL external files the source document links or imports (linked models, linked/imported CAD), one row per placed instance (FEA-576). |
 | `revit_views` | `{base}.eav.revit_views.parquet` | no | no | no | OPTIONAL the source document's views, view templates and sheets, one row per element, matching the modelHealth view counts (ENG-11116). |
+| `textured_materials` | `{base}.envelope.textured_materials.parquet` | no | no | no | OPTIONAL image-based materials, one row each; target of HAS_TEXTURED_MATERIAL (31). |
+| `textures` | `{base}.envelope.textures.parquet` | no | no | no | OPTIONAL textures: an image plus UV transform and wrap modes. Present iff textured_materials is. |
+| `images` | `{base}.images.parquet` | no | no | no | OPTIONAL encoded image files (content-hash deduped), referenced by textures. Present iff textures is. A blob store like geometries, but NOT sharded. |
 
 ## Table shapes
 
@@ -126,6 +140,15 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | content | BLOB | · |
 | id | VARCHAR | · |
 | type | VARCHAR | · |
+
+### `images`
+
+| column | type | note |
+|---|---|---|
+| id | INTEGER | Dense int K (the image K-space; local to the texture files, never a relation endpoint). |
+| content | BLOB | The encoded file bytes, unchanged from the source (not decoded pixels). |
+| hash | VARCHAR | Content hash of `content` (lowercase hex SHA-256) — the dedup key; unique per row. |
+| mime_type | VARCHAR | Encoding of `content`: image/png \| image/jpeg. |
 
 ### `model`
 
@@ -270,6 +293,26 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | step | INTEGER | · |
 | value | DOUBLE | · |
 | value_text | VARCHAR | Exactly one of value (numeric) / value_text (verdict) is set; consumer coalesces. value_text is NULL for all analysis results. |
+
+### `textured_materials`
+
+| column | type | note |
+|---|---|---|
+| id | INTEGER | Dense int K (the textured-material K-space). Relations with dst_ns=textured_material reference this. |
+| name | VARCHAR | Authored host material name (nullable), as on MATERIAL nodes. |
+| diffuse_texture | INTEGER | → textures.id. Base colour; the image's alpha channel is the opacity. Required: a textured material has no other colour source. |
+| roughness_texture | INTEGER | → textures.id. NULL = no roughness texture. |
+| metalness_texture | INTEGER | → textures.id. NULL = no metalness texture. |
+
+### `textures`
+
+| column | type | note |
+|---|---|---|
+| id | INTEGER | Dense int K (the texture K-space; local to the texture files, never a relation endpoint). |
+| image | INTEGER | → images.id. |
+| transform | VARCHAR | UV transform: row-major 3x3 as CSV (9 numbers), same pattern as nodes.transform. Applied to a column vector, [u' v' 1] = M · [u v 1]. UV origin is BOTTOM-LEFT (v up). NULL = identity. |
+| wrap_u | INTEGER | WrapMode along U (see wrap_modes catalog). NULL = REPEAT. A consumer that does not support a mode falls back to REPEAT. |
+| wrap_v | INTEGER | WrapMode along V (see wrap_modes catalog). NULL = REPEAT. |
 
 ### `type_eav`
 

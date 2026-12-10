@@ -382,6 +382,54 @@ COMMENT ON COLUMN revit_views.sheet_number IS 'DrawingSheet only: the sheet numb
 COMMENT ON COLUMN revit_views.sheet_placements IS 'How many sheet viewports show this view (0 = on no sheet). NULL for sheets and templates, and for view types a sheet shows by other means than a viewport (schedules).';
 COMMENT ON COLUMN revit_views.orientation IS 'Plan views only: project_north | true_north, the view''s Orientation setting. NULL for other view types.';
 
+-- ── textured materials (optional: textured_materials → textures → images) ────
+--  Image-based appearance, kept OUT of nodes (ADR-0005): a textured material names
+--  one texture per input, a texture is an image plus how it is sampled, an image is
+--  the encoded file. Geometry reaches a textured material through
+--  HAS_TEXTURED_MATERIAL (31); the references BETWEEN these three tables are plain
+--  dense-K columns, never relations. A textured material is independent of a
+--  MATERIAL node: geometry may carry HAS_MATERIAL, HAS_TEXTURED_MATERIAL, both or
+--  neither, and nothing is multiplied or tinted across the two.
+CREATE TABLE textured_materials (
+  id                INTEGER NOT NULL,
+  name              VARCHAR,
+  diffuse_texture   INTEGER NOT NULL,
+  roughness_texture INTEGER,
+  metalness_texture INTEGER
+);
+COMMENT ON TABLE textured_materials IS 'Optional: image-based materials, one row each. Target of HAS_TEXTURED_MATERIAL (31). Independent of MATERIAL nodes — no shared identity, no tinting.';
+COMMENT ON COLUMN textured_materials.id IS 'Dense int K (the textured-material K-space). Relations with dst_ns=textured_material reference this.';
+COMMENT ON COLUMN textured_materials.name IS 'Authored host material name (nullable), as on MATERIAL nodes.';
+COMMENT ON COLUMN textured_materials.diffuse_texture IS '→ textures.id. Base colour; the image''s alpha channel is the opacity. Required: a textured material has no other colour source.';
+COMMENT ON COLUMN textured_materials.roughness_texture IS '→ textures.id. NULL = no roughness texture.';
+COMMENT ON COLUMN textured_materials.metalness_texture IS '→ textures.id. NULL = no metalness texture.';
+
+CREATE TABLE textures (
+  id        INTEGER NOT NULL,
+  image     INTEGER NOT NULL,
+  transform VARCHAR,
+  wrap_u    INTEGER,
+  wrap_v    INTEGER
+);
+COMMENT ON TABLE textures IS 'Optional: an image plus how it is sampled, one row per distinct (image, transform, wrap_u, wrap_v). Referenced by textured_materials.*_texture.';
+COMMENT ON COLUMN textures.id IS 'Dense int K (the texture K-space; local to the texture files, never a relation endpoint).';
+COMMENT ON COLUMN textures.image IS '→ images.id.';
+COMMENT ON COLUMN textures.transform IS 'UV transform: row-major 3x3 as CSV (9 numbers), same pattern as nodes.transform. Applied to a column vector, [u'' v'' 1] = M · [u v 1]. UV origin is BOTTOM-LEFT (v up). NULL = identity.';
+COMMENT ON COLUMN textures.wrap_u IS 'WrapMode along U (see wrap_modes catalog). NULL = REPEAT. A consumer that does not support a mode falls back to REPEAT.';
+COMMENT ON COLUMN textures.wrap_v IS 'WrapMode along V (see wrap_modes catalog). NULL = REPEAT.';
+
+CREATE TABLE images (
+  id        INTEGER NOT NULL,
+  content   BLOB    NOT NULL,
+  hash      VARCHAR NOT NULL,
+  mime_type VARCHAR NOT NULL
+);
+COMMENT ON TABLE images IS 'Optional: encoded image files, content-hash deduped. Referenced by textures.image.';
+COMMENT ON COLUMN images.id IS 'Dense int K (the image K-space; local to the texture files, never a relation endpoint).';
+COMMENT ON COLUMN images.content IS 'The encoded file bytes, unchanged from the source (not decoded pixels).';
+COMMENT ON COLUMN images.hash IS 'Content hash of `content` (lowercase hex SHA-256) — the dedup key; unique per row.';
+COMMENT ON COLUMN images.mime_type IS 'Encoding of `content`: image/png | image/jpeg.';
+
 -- ════════════════════════════════════════════════════════════════════════════
 --  PART 2 — semantic catalogs (data). These tables carry the vocabulary AND its
 --  meaning. rel_types / node_kinds also SHIP in the bundle (a consumer may read
@@ -390,7 +438,7 @@ COMMENT ON COLUMN revit_views.orientation IS 'Plan views only: project_north | t
 
 -- ── rel_types ────────────────────────────────────────────────────────────────
 --   status        : live | reserved | retired
---   src_ns/dst_ns : object | node | geometry | 'geometry|object' (null when retired)
+--   src_ns/dst_ns : object | node | geometry | 'geometry|object' | textured_material (null when retired)
 --   ord_semantics : ordinal | scope | (null)
 --   rel           : deployed parquet key; code generators alias it to id internally
 CREATE TABLE rel_types (
@@ -435,7 +483,8 @@ INSERT INTO rel_types
   (27, 'OBJECT_HAS_COLOR', 'object',          'node',     'live',     'managed',             NULL,      'Object → COLOR node (object-plane colour).',      'Object-plane colour (formerly HAS_COLOR''s object src). OVERRIDE semantics — deliberately the INVERSE of OBJECT_HAS_MATERIAL: material is intrinsic (geometry owns, object fills), colour is presentational (object overrides, geometry is the default). Deployed receives already resolve object colour last-write-wins over geometry colour, and this rel''s own use cases — per-object colour on deduped twin meshes, clash/status highlighting, CAD ByBlock-style inheritance — only work when the object wins. Resolution: object > geometry > NODE_HAS_COLOR (container default) > none.'),
   (28, 'NODE_HAS_MATERIAL','node',            'node',     'live',     'managed',             NULL,      'Node → MATERIAL node (container appearance).',    'The authored layer/tag render material (Rhino layer material, AutoCAD/Civil3D layer material, SketchUp tag material) — the assignment receivers restore on the rebuilt container, which the member-geometry flatten [ENG-9108] erased before this rel existed. Weakest tier of the material ladder (FILL semantics, rel 26): geometry HAS_MATERIAL wins, then OBJECT_HAS_MATERIAL, then the container''s NODE_HAS_MATERIAL reached via the object''s membership edge (IN_COLLECTION). Producers keep flattening the inherited material onto member geometry so render-only consumers never need the ladder walk; this edge carries the authored source of that flatten.'),
   (29, 'NODE_HAS_COLOR',   'node',            'node',     'live',     'managed',             NULL,      'Node → COLOR node (container display colour).',   'Layer/tag display colour as a first-class edge, the colour twin of NODE_HAS_MATERIAL and — like it — the weakest tier: colour resolves object > geometry > container (the container edge is the ByLayer default that applies when nothing more specific does, so OBJECT_HAS_COLOR''s override precedence, rel 27, is untouched). Supersedes the argb managed producers stamped directly on CONTAINER rows — an undocumented carrier; consumers prefer this edge and keep reading CONTAINER argb as the fallback for older bundles.'),
-  (30, 'CENTERLINE',       'object',          'geometry', 'live',     'managed',             'ordinal', 'Object → its centerline / axis.', 'The axis a run or member follows, distinct from the shell that renders it. Downstream routing, length take-off, clash lines and single-line drawings all need the curve, not the tessellated tube. TWO SHAPES, both under one rel because a consumer asking "where is the axis" does not care which: (a) the element''s own authored location curve, for anything placed along a curve — a duct, pipe, conduit or tray IS its centerline, and a framing member''s axis is the same datum; (b) for a point-placed MEP fitting (elbow, tee, cross, transition), which has no location curve at all, ONE SEGMENT PER CONNECTOR from the connector to the fitting''s node — what a single-line drawing draws, and the only shape that survives a branch, where no single curve can. ord is the branch index, so (b) is multi-valued and ordered. CAVEAT on (a): for some families the authored curve is not literally the centre — a Revit wall''s location line follows its Location Line type parameter and may be a core or finish face. STRICTLY NOT a render edge, which is why it is its own rel rather than a role on DISPLAY (1): a consumer drawing every geometry-target rel would draw the axis through the middle of the duct.');
+  (30, 'CENTERLINE',       'object',          'geometry', 'live',     'managed',             'ordinal', 'Object → its centerline / axis.', 'The axis a run or member follows, distinct from the shell that renders it. Downstream routing, length take-off, clash lines and single-line drawings all need the curve, not the tessellated tube. TWO SHAPES, both under one rel because a consumer asking "where is the axis" does not care which: (a) the element''s own authored location curve, for anything placed along a curve — a duct, pipe, conduit or tray IS its centerline, and a framing member''s axis is the same datum; (b) for a point-placed MEP fitting (elbow, tee, cross, transition), which has no location curve at all, ONE SEGMENT PER CONNECTOR from the connector to the fitting''s node — what a single-line drawing draws, and the only shape that survives a branch, where no single curve can. ord is the branch index, so (b) is multi-valued and ordered. CAVEAT on (a): for some families the authored curve is not literally the centre — a Revit wall''s location line follows its Location Line type parameter and may be a core or finish face. STRICTLY NOT a render edge, which is why it is its own rel rather than a role on DISPLAY (1): a consumer drawing every geometry-target rel would draw the axis through the middle of the duct.'),
+  (31, 'HAS_TEXTURED_MATERIAL','geometry',     'textured_material', 'live', 'managed',       NULL,      'Geometry → textured material.',                   'Image-based appearance, assigned on MESH GEOMETRY ONLY (geometries.type = mesh — nothing else carries texture coordinates): there is no object, instance or container twin, so a producer flattens an inherited textured material onto the member geometry. dst is a textured_materials.id (the textured-material K-space), not a node. Independent of HAS_MATERIAL (5): a geometry may carry either, both or neither, and a consumer picks one to draw — nothing is multiplied or tinted across them. At most one per geometry.');
 
 -- ── node_kinds ───────────────────────────────────────────────────────────────
 -- Physical key name matches nodes.kind and the deployed parquet catalog.
@@ -457,6 +506,20 @@ INSERT INTO node_kinds
   (5, 'LEVEL',       'live',    'name?,elevation?',                       NULL,                                 'A storey.',                          'Target of ON_LEVEL; elevation drives architectural ordering.'),
   (6, 'COLLECTION',  'retired', NULL,                                     NULL,                                 'Authored layer/collection node.',    'Retired in v5: folded into CONTAINER (subtype=Collection).'),
   (7, 'CONTAINER',   'live',    'name?,def_ref?,subtype,gh_topology?',  'Collection,Layer,Folder,Model,MEP System,Network,Group','Polymorphic grouping tree.',         'The single grouping node; subtype is its only discriminator. Targets of IN_COLLECTION / IN_MODEL / IN_SYSTEM / IN_GROUP; src of NODE_HAS_MATERIAL / NODE_HAS_COLOR (layer/tag appearance).');
+
+-- ── wrap_modes ───────────────────────────────────────────────────────────────
+-- The values of textures.wrap_u / wrap_v. A spec-only catalog: three fixed values,
+-- generated as an enum per language and NOT shipped in the bundle.
+CREATE TABLE wrap_modes (
+  mode        INTEGER PRIMARY KEY,
+  name        VARCHAR NOT NULL,
+  status      VARCHAR NOT NULL,
+  description VARCHAR
+);
+INSERT INTO wrap_modes (mode, name, status, description) VALUES
+  (0, 'REPEAT',          'live', 'Tile: the texture repeats outside 0..1. The default when wrap_u / wrap_v is NULL.'),
+  (1, 'CLAMP',           'live', 'Clamp to edge: coordinates outside 0..1 take the nearest edge texel.'),
+  (2, 'MIRRORED_REPEAT', 'live', 'Tile, mirroring every other repeat.');
 
 -- ── bundle_files (the manifest) ──────────────────────────────────────────────
 --   sharded   : true ⇒ the table rolls across multiple parquet files; read via read_glob.
@@ -495,4 +558,7 @@ INSERT INTO bundle_files VALUES
   (17, 'model', '{base}.eav.model.parquet', '{base}.eav.model.parquet', false, false, false, 'OPTIONAL model/document-scoped attributes (object-less eav rows: Revit/Civil3D/Grasshopper document settings, project info). Home of the reference-point record: referencePoint.kind/.transform/.units (see meta header comment) and the model health counts: modelHealth.* (see the model table comment).'),
   (18, 'revit_warnings', '{base}.eav.revit_warnings.parquet', '{base}.eav.revit_warnings.parquet', false, false, false, 'OPTIONAL authoring-tool warnings persisted in the source document, one row per (warning, offending element), with the tool''s display text (FEA-576).'),
   (19, 'revit_external_links', '{base}.eav.revit_external_links.parquet', '{base}.eav.revit_external_links.parquet', false, false, false, 'OPTIONAL external files the source document links or imports (linked models, linked/imported CAD), one row per placed instance (FEA-576).'),
-  (20, 'revit_views', '{base}.eav.revit_views.parquet', '{base}.eav.revit_views.parquet', false, false, false, 'OPTIONAL the source document''s views, view templates and sheets, one row per element, matching the modelHealth view counts (ENG-11116).');
+  (20, 'revit_views', '{base}.eav.revit_views.parquet', '{base}.eav.revit_views.parquet', false, false, false, 'OPTIONAL the source document''s views, view templates and sheets, one row per element, matching the modelHealth view counts (ENG-11116).'),
+  (21, 'textured_materials', '{base}.envelope.textured_materials.parquet', '{base}.envelope.textured_materials.parquet', false, false, false, 'OPTIONAL image-based materials, one row each; target of HAS_TEXTURED_MATERIAL (31).'),
+  (22, 'textures', '{base}.envelope.textures.parquet', '{base}.envelope.textures.parquet', false, false, false, 'OPTIONAL textures: an image plus UV transform and wrap modes. Present iff textured_materials is.'),
+  (23, 'images', '{base}.images.parquet', '{base}.images.parquet', false, false, false, 'OPTIONAL encoded image files (content-hash deduped), referenced by textures. Present iff textures is. A blob store like geometries, but NOT sharded.');

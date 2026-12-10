@@ -33,6 +33,7 @@ enum class Rel : int {
   NODE_HAS_MATERIAL = 28,
   NODE_HAS_COLOR = 29,
   CENTERLINE = 30,
+  HAS_TEXTURED_MATERIAL = 31,
 };
 
 enum class NodeKind : int {
@@ -42,6 +43,13 @@ enum class NodeKind : int {
   COLOR = 4,
   LEVEL = 5,
   CONTAINER = 7,
+};
+
+// Values of textures.wrap_u / wrap_v.
+enum class WrapMode : int {
+  REPEAT = 0,
+  CLAMP = 1,
+  MIRRORED_REPEAT = 2,
 };
 
 struct RelTypeRow { int id; const char* name; const char* src_ns; const char* dst_ns; const char* status; };
@@ -75,6 +83,7 @@ static const RelTypeRow kRelTypes[] = {
   {28, "NODE_HAS_MATERIAL", "node", "node", "live"},
   {29, "NODE_HAS_COLOR", "node", "node", "live"},
   {30, "CENTERLINE", "object", "geometry", "live"},
+  {31, "HAS_TEXTURED_MATERIAL", "geometry", "textured_material", "live"},
 };
 static const NodeKindRow kNodeKinds[] = {
   {1, "DEFINITION", nullptr},

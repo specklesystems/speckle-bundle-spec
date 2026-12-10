@@ -2,7 +2,7 @@
 // full catalog rows (retired ids included) a producer ships as rel_types / node_kinds.
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { OUT, GENERATED_HEADER, relTypes, nodeKinds, schemaVersion } from './lib/duck.mjs'
+import { OUT, GENERATED_HEADER, relTypes, nodeKinds, wrapModes, schemaVersion } from './lib/duck.mjs'
 import { screamingToPascal } from './lib/types.mjs'
 
 const str = (v) => JSON.stringify(String(v))
@@ -98,6 +98,8 @@ impl std::error::Error for UnknownId {}
 ${idEnum('Rel', 'Live relation ids (typed envelope edges).', live(rels))}
 
 ${idEnum('NodeKind', 'Live node-kind ids (synthetic envelope nodes).', live(kinds))}
+
+${idEnum('WrapMode', 'Values of `textures.wrap_u` / `wrap_v`.', live(wrapModes()))}
 
 /// One \`rel_types\` catalog row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

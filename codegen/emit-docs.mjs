@@ -6,6 +6,7 @@ import {
   REPO,
   relTypes,
   nodeKinds,
+  wrapModes,
   bundleFiles,
   tableColumns,
   schemaVersion
@@ -39,6 +40,14 @@ export function emitDocs() {
   for (const k of kinds) {
     const why = k.why ? `${cell(k.description)} — *${cell(k.why)}*` : cell(k.description)
     md += `| ${k.id} | **${k.name}** | ${badge(k.status)} | ${cell(k.columns)} | ${cell(k.subtype_values)} | ${why} |\n`
+  }
+
+  md += `\n## Wrap modes (\`wrap_modes\`)\n\n`
+  md += `Values of \`textures.wrap_u\` / \`wrap_v\`. Spec-only: not shipped in the bundle.\n\n`
+  md += `| id | name | status | description |\n`
+  md += `|---|---|---|---|\n`
+  for (const w of wrapModes()) {
+    md += `| ${w.id} | **${w.name}** | ${badge(w.status)} | ${cell(w.description)} |\n`
   }
 
   md += `\n## Bundle manifest (\`bundle_files\`)\n\n`

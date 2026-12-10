@@ -19,7 +19,7 @@ export const OUT = {
   rs: join(REPO, 'packages', 'rust', 'src')
 }
 
-export const { query, relTypes, nodeKinds, bundleFiles, tableColumns, schemaVersion } =
+export const { query, relTypes, nodeKinds, wrapModes, bundleFiles, tableColumns, schemaVersion } =
   createSpec(SPEC)
 export { SEMVER_RE } from '../../packages/conformance/lib/spec.mjs'
 
