@@ -50,6 +50,14 @@ pub mod geometries {
     pub const COLUMN_COUNT: usize = 4;
 }
 
+pub mod images {
+    pub const ID: usize = 0;
+    pub const CONTENT: usize = 1;
+    pub const HASH: usize = 2;
+    pub const MIME_TYPE: usize = 3;
+    pub const COLUMN_COUNT: usize = 4;
+}
+
 pub mod model {
     pub const PATH: usize = 0;
     pub const VALUE_STRING: usize = 1;
@@ -180,6 +188,24 @@ pub mod structural_results {
     pub const VALUE: usize = 9;
     pub const VALUE_TEXT: usize = 10;
     pub const COLUMN_COUNT: usize = 11;
+}
+
+pub mod textured_materials {
+    pub const ID: usize = 0;
+    pub const NAME: usize = 1;
+    pub const DIFFUSE_TEXTURE: usize = 2;
+    pub const ROUGHNESS_TEXTURE: usize = 3;
+    pub const METALNESS_TEXTURE: usize = 4;
+    pub const COLUMN_COUNT: usize = 5;
+}
+
+pub mod textures {
+    pub const ID: usize = 0;
+    pub const IMAGE: usize = 1;
+    pub const TRANSFORM: usize = 2;
+    pub const WRAP_U: usize = 3;
+    pub const WRAP_V: usize = 4;
+    pub const COLUMN_COUNT: usize = 5;
 }
 
 pub mod type_eav {

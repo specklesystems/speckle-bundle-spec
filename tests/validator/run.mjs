@@ -33,9 +33,15 @@ const FILES = {
   meta: 'fx.envelope.meta.parquet',
   geometries: 'fx.geometries.parquet'
 }
-function writeBundle(dir, fixtureSql) {
+// Optional files, written only by the fixtures that name them.
+const TEXTURE_FILES = {
+  textured_materials: 'fx.envelope.textured_materials.parquet',
+  textures: 'fx.envelope.textures.parquet',
+  images: 'fx.images.parquet'
+}
+function writeBundle(dir, fixtureSql, extraFiles = {}) {
   mkdirSync(dir, { recursive: true })
-  const copies = Object.entries(FILES)
+  const copies = Object.entries({ ...FILES, ...extraFiles })
     .map(([t, f]) => `COPY ${t} TO '${join(dir, f)}' (FORMAT PARQUET);`)
     .join('\n')
   execFileSync(DUCKDB, [], { input: readFileSync(SPEC, 'utf8') + '\n' + fixtureSql + '\n' + copies })
@@ -170,6 +176,50 @@ writeBundle(
 const nmw = validate(nodeMaterialWrongKind)
 check(nmw.status !== 0, `NODE_HAS_MATERIAL to a non-MATERIAL node is a hard error (exit=${nmw.status})`)
 check(nmw.stderr.includes('every target is a MATERIAL node'), 'failure names the NODE_HAS_MATERIAL kind rule')
+
+// 10. healthy textured material: geometry 0 → textured material 0 → textures → image.
+const TEXTURED = `INSERT INTO objects VALUES (0, 'a');
+   INSERT INTO geometries VALUES (0, '\\x00'::BLOB, 'g0', 'mesh'), (1, '\\x01'::BLOB, 'g1', '3dm');
+   INSERT INTO images VALUES (0, '\\x89PNG'::BLOB, 'h0', 'image/png'), (1, '\\xFFD8'::BLOB, 'h1', 'image/jpeg');
+   INSERT INTO textures VALUES (0, 0, NULL, NULL, NULL), (1, 1, '2,0,0.5,0,2,0,0,0,1', 1, 2);
+   INSERT INTO textured_materials VALUES (0, 'Brick', 0, 1, NULL);`
+const goodTextured = join(tmp, 'good-textured')
+writeBundle(goodTextured, `${TEXTURED}\n   INSERT INTO relations VALUES (31, 0, 0, NULL);`, TEXTURE_FILES)
+const gt = validate(goodTextured)
+check(gt.status === 0, `healthy textured-material bundle validates (exit=${gt.status})`)
+
+// 11. each broken reference or value in the texture tables is a hard error. One
+// statement per case, applied on top of the healthy fixture.
+for (const [name, sql, rule] of [
+  ['textured-dangling-rel', `INSERT INTO relations VALUES (31, 0, 5, NULL);`, 'dst → resolves to textured_materials.id'],
+  ['textured-two-per-geometry', `INSERT INTO textured_materials VALUES (1, NULL, 0, NULL, NULL);
+     INSERT INTO relations VALUES (31, 0, 0, NULL), (31, 0, 1, NULL);`, 'at most one textured material per geometry'],
+  ['textured-on-solid-blob', `INSERT INTO relations VALUES (31, 1, 0, NULL);`, 'src → every source is a mesh geometry'],
+  ['textured-dangling-texture', `UPDATE textured_materials SET roughness_texture = 9;`, 'textured_materials.roughness_texture → resolves to textures.id'],
+  ['textured-dangling-image', `UPDATE textures SET image = 9 WHERE id = 1;`, 'textures.image → resolves to images.id'],
+  ['textured-bad-wrap', `UPDATE textures SET wrap_u = 7 WHERE id = 1;`, 'wrap_u / wrap_v are live wrap modes'],
+  ['textured-bad-transform', `UPDATE textures SET transform = '1,0,0,0,1,0' WHERE id = 1;`, 'textures.transform is NULL or 9 numbers'],
+  ['textured-sparse-ids', `UPDATE textures SET id = 4 WHERE id = 1; UPDATE textured_materials SET roughness_texture = 4;`, 'textures.id: dense contiguous K-space'],
+  ['textured-duplicate-hash', `UPDATE images SET hash = 'h0';`, 'images.hash is unique']
+]) {
+  const dir = join(tmp, name)
+  writeBundle(dir, `${TEXTURED}\n   ${sql}`, TEXTURE_FILES)
+  const r = validate(dir)
+  check(r.status !== 0, `${name} is a hard error (exit=${r.status})`)
+  check(r.stderr.includes(rule), `${name}: failure names the rule (${rule})`)
+}
+
+// 12. HAS_TEXTURED_MATERIAL with no textured_materials file at all.
+const texturedNoFile = join(tmp, 'textured-no-file')
+writeBundle(
+  texturedNoFile,
+  `INSERT INTO objects VALUES (0, 'a');
+   INSERT INTO geometries VALUES (0, '\\x00'::BLOB, 'g0', 'mesh');
+   INSERT INTO relations VALUES (31, 0, 0, NULL);`
+)
+const tnf = validate(texturedNoFile)
+check(tnf.status !== 0, `HAS_TEXTURED_MATERIAL without the textured_materials file is a hard error (exit=${tnf.status})`)
+check(tnf.stderr.includes('the textured_materials file is present'), 'failure names the missing file')
 
 rmSync(tmp, { recursive: true, force: true })
 console.log(fails === 0 ? '\nvalidator tests: PASS' : `\nvalidator tests: ${fails} FAILURE(S)`)

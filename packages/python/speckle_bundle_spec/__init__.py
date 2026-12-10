@@ -9,6 +9,7 @@ from speckle_bundle_spec.bundle_cols import (
     CAMERA_VIEWS,
     EAV,
     GEOMETRIES,
+    IMAGES,
     MODEL,
     NODES,
     OBJECT_TYPE,
@@ -21,6 +22,8 @@ from speckle_bundle_spec.bundle_cols import (
     REVIT_WARNINGS,
     SCENE_VIEWS,
     STRUCTURAL_RESULTS,
+    TEXTURED_MATERIALS,
+    TEXTURES,
     TYPE_EAV,
     TYPES,
 )
@@ -34,11 +37,14 @@ from speckle_bundle_spec.bundle_nodes import (
 )
 from speckle_bundle_spec.bundle_rows import (
     CameraView,
+    Image,
     PropertySetField,
     RevitExternalLink,
     RevitView,
     RevitWarning,
     StructuralResult,
+    Texture,
+    TexturedMaterial,
 )
 from speckle_bundle_spec.bundle_schemas import BY_TABLE, ColumnSpec
 from speckle_bundle_spec.bundle_spec import (
@@ -49,6 +55,7 @@ from speckle_bundle_spec.bundle_spec import (
     NodeKindRow,
     Rel,
     RelTypeRow,
+    WrapMode,
 )
 
 __all__ = [
@@ -56,6 +63,7 @@ __all__ = [
     "CAMERA_VIEWS",
     "EAV",
     "GEOMETRIES",
+    "IMAGES",
     "MODEL",
     "NODES",
     "NODE_KINDS",
@@ -71,6 +79,8 @@ __all__ = [
     "SCENE_VIEWS",
     "SCHEMA_VERSION",
     "STRUCTURAL_RESULTS",
+    "TEXTURED_MATERIALS",
+    "TEXTURES",
     "TYPES",
     "TYPE_EAV",
     "CameraView",
@@ -78,6 +88,7 @@ __all__ = [
     "ColumnSpec",
     "Container",
     "Definition",
+    "Image",
     "Instance",
     "Level",
     "Material",
@@ -90,4 +101,7 @@ __all__ = [
     "RevitView",
     "RevitWarning",
     "StructuralResult",
+    "Texture",
+    "TexturedMaterial",
+    "WrapMode",
 ]

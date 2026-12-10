@@ -50,6 +50,14 @@ Two deliberately separate node kinds. MATERIAL is a full-PBR render asset
 (HAS_MATERIAL); COLOR is a raw colour override (HAS_COLOR). Kept distinct because
 they drive different viewer render modes and an object can carry both.
 
+**Textured material**:
+An image-based material: one **texture** per input (diffuse, roughness,
+metalness), where a texture is an **image** plus a UV transform and a wrap mode
+per axis. Lives in its own three tables, not in `nodes`, and is assigned to
+geometry only (HAS_TEXTURED_MATERIAL). Independent of MATERIAL: no shared
+identity, no tinting. See [ADR-0005](docs/adr/0005-textures-live-outside-nodes.md).
+_Avoid_: texture (for the material), map.
+
 **ord**:
 The fourth column of a relation, dual-use: an **ordinal** for ordered rels
 (DISPLAY, SUBELEMENT, *_INSTANCE), or a **scope** tag for graph edges
@@ -58,14 +66,18 @@ The fourth column of a relation, dual-use: an **ordinal** for ordered rels
 ## Identity
 
 **K** (K-space):
-A dense integer id space. Three coexist: **object K** (`objects.object_index`),
-**node K** (`nodes.id`), and **geometry K** (`geometries.geometryIndex`). Node K
-and geometry K overlap numerically — disambiguated by a relation's namespaces.
+A dense integer id space. Three are relation endpoints: **object K**
+(`objects.object_index`), **node K** (`nodes.id`), and **geometry K**
+(`geometries.geometryIndex`). Node K and geometry K overlap numerically —
+disambiguated by a relation's namespaces. The texture tables add three more:
+**textured-material K** (`textured_materials.id`, a relation endpoint), and
+**texture K** (`textures.id`) and **image K** (`images.id`), which are referenced
+only by columns of those tables, never by a relation.
 _Avoid_: index (ambiguous), id (ambiguous).
 
 **namespace** (src_ns / dst_ns):
 On each rel type, declares which K-space its `src`/`dst` reference: `object` |
-`node` | `geometry` | `geometry|object`.
+`node` | `geometry` | `geometry|object` | `textured_material`.
 
 ## Spec & roles
 

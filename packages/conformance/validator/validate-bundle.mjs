@@ -10,7 +10,7 @@ import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { packagedSpec } from '../lib/spec.mjs'
 
-const { query, relTypes, nodeKinds, bundleFiles, tableColumns } = packagedSpec()
+const { query, relTypes, nodeKinds, wrapModes, bundleFiles, tableColumns } = packagedSpec()
 
 const dir = process.argv[2]
 if (!dir) {
@@ -89,7 +89,10 @@ for (const [table, specCols] of Object.entries(byTable)) {
 const kSpaces = [
   { table: 'objects', col: 'object_index' },
   { table: 'nodes', col: 'id' },
-  { table: 'geometries', col: 'geometryIndex' }
+  { table: 'geometries', col: 'geometryIndex' },
+  { table: 'textured_materials', col: 'id' },
+  { table: 'textures', col: 'id' },
+  { table: 'images', col: 'id' }
 ]
 for (const { table, col } of kSpaces) {
   if (!present(table)) continue
@@ -223,6 +226,113 @@ if (present('relations') && present('nodes')) {
       Number(r.bad) === 0,
       `${name}(${rel}).dst → every target is a ${kindName} node` +
         (Number(r.bad) ? ` — ${r.bad}/${r.total} target a non-${kindName} kind` : '')
+    )
+  }
+}
+
+// 9. textured materials (HAS_TEXTURED_MATERIAL 31 → textured_materials → textures →
+// images). Additive like sections 7-8 — vacuous when unemitted. The references between
+// the three tables are plain K columns, not relations, so nothing above reaches them:
+// a dangling one is a texture a consumer indexes out of bounds.
+{
+  const one = (sql) => query(sql, { withSpec: false })[0]
+  // Every non-null child[col] resolves to parent.id.
+  const resolves = (child, col, parent) => {
+    if (!present(parent)) {
+      check(false, `${child}.${col} → ${parent}.id: the ${parent} file is present`)
+      return
+    }
+    const r = one(
+      `SELECT count(*) FILTER (WHERE c."${col}" IS NOT NULL) AS total,
+              count(*) FILTER (WHERE c."${col}" IS NOT NULL AND p.id IS NULL) AS dangling
+       FROM ${pq(child)} c LEFT JOIN ${pq(parent)} p ON c."${col}" = p.id`
+    )
+    check(
+      Number(r.dangling) === 0,
+      `${child}.${col} → resolves to ${parent}.id` +
+        (Number(r.dangling) ? ` — ${r.dangling}/${r.total} dangling` : '')
+    )
+  }
+
+  if (present('textured_materials'))
+    for (const col of ['diffuse_texture', 'roughness_texture', 'metalness_texture'])
+      resolves('textured_materials', col, 'textures')
+
+  if (present('textures')) {
+    resolves('textures', 'image', 'images')
+    const liveWraps = wrapModes()
+      .filter((w) => w.status === 'live')
+      .map((w) => w.id)
+      .join(', ')
+    const w = one(
+      `SELECT count(*) AS bad FROM ${pq('textures')}
+       WHERE (wrap_u IS NOT NULL AND wrap_u NOT IN (${liveWraps}))
+          OR (wrap_v IS NOT NULL AND wrap_v NOT IN (${liveWraps}))`
+    )
+    check(
+      Number(w.bad) === 0,
+      'textures.wrap_u / wrap_v are live wrap modes' +
+        (Number(w.bad) ? ` — ${w.bad} row(s) with an unknown mode` : '')
+    )
+    const t = one(
+      `SELECT count(*) AS bad FROM ${pq('textures')}
+       WHERE transform IS NOT NULL
+         AND (len(string_split(transform, ',')) <> 9
+              OR TRY_CAST('[' || transform || ']' AS DOUBLE[]) IS NULL)`
+    )
+    check(
+      Number(t.bad) === 0,
+      'textures.transform is NULL or 9 numbers (row-major 3x3)' +
+        (Number(t.bad) ? ` — ${t.bad} malformed` : '')
+    )
+  }
+
+  if (present('images')) {
+    const h = one(`SELECT count(*) AS n, count(DISTINCT hash) AS d FROM ${pq('images')}`)
+    check(
+      Number(h.n) === Number(h.d),
+      'images.hash is unique (content-hash deduped)' +
+        (Number(h.n) !== Number(h.d) ? ` — ${h.n} rows, ${h.d} distinct` : '')
+    )
+  }
+
+  const HTM = relTypes().find((r) => r.name === 'HAS_TEXTURED_MATERIAL')?.id
+  if (HTM != null && usedRels.includes(HTM)) {
+    const name = `HAS_TEXTURED_MATERIAL(${HTM})`
+    if (!present('textured_materials'))
+      check(false, `${name}.dst → the textured_materials file is present`)
+    else {
+      const r = one(
+        `SELECT count(*) AS total, count(*) FILTER (WHERE t.id IS NULL) AS dangling
+         FROM ${pq('relations')} r LEFT JOIN ${pq('textured_materials')} t ON r.dst = t.id
+         WHERE r.rel = ${HTM}`
+      )
+      check(
+        Number(r.dangling) === 0,
+        `${name}.dst → resolves to textured_materials.id` +
+          (Number(r.dangling) ? ` — ${r.dangling}/${r.total} dangling` : '')
+      )
+    }
+    if (present('geometries')) {
+      const g = one(
+        `SELECT count(*) AS bad FROM ${pq('relations')} r
+         LEFT JOIN ${pq('geometries')} g ON g.geometryIndex = r.src
+         WHERE r.rel = ${HTM} AND g.type IS DISTINCT FROM 'mesh'`
+      )
+      check(
+        Number(g.bad) === 0,
+        `${name}.src → every source is a mesh geometry` +
+          (Number(g.bad) ? ` — ${g.bad} on a non-mesh or missing geometry` : '')
+      )
+    }
+    const m = one(
+      `SELECT count(*) AS bad FROM (
+         SELECT src FROM ${pq('relations')} WHERE rel = ${HTM} GROUP BY src HAVING count(*) > 1)`
+    )
+    check(
+      Number(m.bad) === 0,
+      `${name}: at most one textured material per geometry` +
+        (Number(m.bad) ? ` — ${m.bad} geometry K(s) with several` : '')
     )
   }
 }

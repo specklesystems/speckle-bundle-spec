@@ -59,6 +59,12 @@ BY_TABLE: dict[str, list[ColumnSpec]] = {
         ColumnSpec("id", "string", False),
         ColumnSpec("type", "string", False),
     ],
+    "images": [
+        ColumnSpec("id", "int32", False),
+        ColumnSpec("content", "binary", False),
+        ColumnSpec("hash", "string", False),
+        ColumnSpec("mime_type", "string", False),
+    ],
     "model": [
         ColumnSpec("path", "string", False),
         ColumnSpec("value_string", "string", True),
@@ -166,6 +172,20 @@ BY_TABLE: dict[str, list[ColumnSpec]] = {
         ColumnSpec("step", "int32", True),
         ColumnSpec("value", "float64", True),
         ColumnSpec("value_text", "string", True),
+    ],
+    "textured_materials": [
+        ColumnSpec("id", "int32", False),
+        ColumnSpec("name", "string", True),
+        ColumnSpec("diffuse_texture", "int32", False),
+        ColumnSpec("roughness_texture", "int32", True),
+        ColumnSpec("metalness_texture", "int32", True),
+    ],
+    "textures": [
+        ColumnSpec("id", "int32", False),
+        ColumnSpec("image", "int32", False),
+        ColumnSpec("transform", "string", True),
+        ColumnSpec("wrap_u", "int32", True),
+        ColumnSpec("wrap_v", "int32", True),
     ],
     "type_eav": [
         ColumnSpec("type_index", "int32", False),

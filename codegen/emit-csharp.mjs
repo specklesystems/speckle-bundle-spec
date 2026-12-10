@@ -7,6 +7,7 @@ import {
   GENERATED_HEADER,
   relTypes,
   nodeKinds,
+  wrapModes,
   schemaVersion
 } from './lib/duck.mjs'
 
@@ -22,6 +23,9 @@ export function emitCsharp() {
     .join('\n')
   const kindEnum = live(kinds)
     .map((k) => `    ${k.name} = ${k.id},`)
+    .join('\n')
+  const wrapEnum = live(wrapModes())
+    .map((w) => `    ${w.name} = ${w.id},`)
     .join('\n')
   const relRows = live(rels)
     .map(
@@ -52,6 +56,12 @@ ${relEnum}
 public enum NodeKind
 {
 ${kindEnum}
+}
+
+/// <summary>Values of textures.wrap_u / wrap_v.</summary>
+public enum WrapMode
+{
+${wrapEnum}
 }
 
 public readonly record struct RelTypeRow(int Id, string Name, string? SrcNs, string? DstNs, string Status);

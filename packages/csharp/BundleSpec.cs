@@ -36,6 +36,7 @@ public enum Rel
     NODE_HAS_MATERIAL = 28,
     NODE_HAS_COLOR = 29,
     CENTERLINE = 30,
+    HAS_TEXTURED_MATERIAL = 31,
 }
 
 public enum NodeKind
@@ -46,6 +47,14 @@ public enum NodeKind
     COLOR = 4,
     LEVEL = 5,
     CONTAINER = 7,
+}
+
+/// <summary>Values of textures.wrap_u / wrap_v.</summary>
+public enum WrapMode
+{
+    REPEAT = 0,
+    CLAMP = 1,
+    MIRRORED_REPEAT = 2,
 }
 
 public readonly record struct RelTypeRow(int Id, string Name, string? SrcNs, string? DstNs, string Status);
@@ -80,6 +89,7 @@ public static class Catalog
         new(28, "NODE_HAS_MATERIAL", "node", "node", "live"),
         new(29, "NODE_HAS_COLOR", "node", "node", "live"),
         new(30, "CENTERLINE", "object", "geometry", "live"),
+        new(31, "HAS_TEXTURED_MATERIAL", "geometry", "textured_material", "live"),
     };
 
     public static readonly NodeKindRow[] NodeKinds =

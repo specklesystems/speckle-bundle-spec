@@ -48,6 +48,7 @@ pub enum Rel {
     NodeHasMaterial = 28,
     NodeHasColor = 29,
     Centerline = 30,
+    HasTexturedMaterial = 31,
 }
 
 impl Rel {
@@ -78,6 +79,7 @@ impl Rel {
         Rel::NodeHasMaterial,
         Rel::NodeHasColor,
         Rel::Centerline,
+        Rel::HasTexturedMaterial,
     ];
 
     /// The id written to the bundle.
@@ -113,6 +115,7 @@ impl Rel {
             Rel::NodeHasMaterial => "NODE_HAS_MATERIAL",
             Rel::NodeHasColor => "NODE_HAS_COLOR",
             Rel::Centerline => "CENTERLINE",
+            Rel::HasTexturedMaterial => "HAS_TEXTURED_MATERIAL",
         }
     }
 }
@@ -148,6 +151,7 @@ impl TryFrom<i32> for Rel {
             28 => Ok(Rel::NodeHasMaterial),
             29 => Ok(Rel::NodeHasColor),
             30 => Ok(Rel::Centerline),
+            31 => Ok(Rel::HasTexturedMaterial),
             other => Err(UnknownId(other)),
         }
     }
@@ -211,6 +215,52 @@ impl TryFrom<i32> for NodeKind {
     }
 }
 
+/// Values of `textures.wrap_u` / `wrap_v`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[repr(i32)]
+pub enum WrapMode {
+    Repeat = 0,
+    Clamp = 1,
+    MirroredRepeat = 2,
+}
+
+impl WrapMode {
+    /// Every live id, in ascending order.
+    pub const ALL: &'static [WrapMode] = &[
+        WrapMode::Repeat,
+        WrapMode::Clamp,
+        WrapMode::MirroredRepeat,
+    ];
+
+    /// The id written to the bundle.
+    pub const fn id(self) -> i32 {
+        self as i32
+    }
+
+    /// The catalog name, as the spec spells it.
+    pub const fn name(self) -> &'static str {
+        match self {
+            WrapMode::Repeat => "REPEAT",
+            WrapMode::Clamp => "CLAMP",
+            WrapMode::MirroredRepeat => "MIRRORED_REPEAT",
+        }
+    }
+}
+
+impl TryFrom<i32> for WrapMode {
+    type Error = UnknownId;
+
+    /// Fails for a retired id and for one this version of the spec does not define.
+    fn try_from(id: i32) -> Result<Self, UnknownId> {
+        match id {
+            0 => Ok(WrapMode::Repeat),
+            1 => Ok(WrapMode::Clamp),
+            2 => Ok(WrapMode::MirroredRepeat),
+            other => Err(UnknownId(other)),
+        }
+    }
+}
+
 /// One `rel_types` catalog row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RelTypeRow {
@@ -263,6 +313,7 @@ pub const REL_TYPES: &[RelTypeRow] = &[
     RelTypeRow { id: 28, name: "NODE_HAS_MATERIAL", src_ns: Some("node"), dst_ns: Some("node"), status: "live", ord_semantics: None },
     RelTypeRow { id: 29, name: "NODE_HAS_COLOR", src_ns: Some("node"), dst_ns: Some("node"), status: "live", ord_semantics: None },
     RelTypeRow { id: 30, name: "CENTERLINE", src_ns: Some("object"), dst_ns: Some("geometry"), status: "live", ord_semantics: Some("ordinal") },
+    RelTypeRow { id: 31, name: "HAS_TEXTURED_MATERIAL", src_ns: Some("geometry"), dst_ns: Some("textured_material"), status: "live", ord_semantics: None },
 ];
 
 /// The full `node_kinds` catalog, retired rows included.

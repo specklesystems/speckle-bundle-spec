@@ -104,4 +104,30 @@ struct RevitView {
   std::optional<std::string> orientation;
 };
 
+// One textured_materials row, in column order.
+struct TexturedMaterial {
+  int32_t id;
+  std::optional<std::string> name;
+  int32_t diffuse_texture;
+  std::optional<int32_t> roughness_texture;
+  std::optional<int32_t> metalness_texture;
+};
+
+// One textures row, in column order.
+struct Texture {
+  int32_t id;
+  int32_t image;
+  std::optional<std::string> transform;
+  std::optional<int32_t> wrap_u;
+  std::optional<int32_t> wrap_v;
+};
+
+// One images row, in column order.
+struct Image {
+  int32_t id;
+  std::vector<uint8_t> content;
+  std::string hash;
+  std::string mime_type;
+};
+
 }  // namespace bundlespec

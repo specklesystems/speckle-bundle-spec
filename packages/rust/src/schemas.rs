@@ -68,6 +68,14 @@ pub const GEOMETRIES: &[ColumnSpec] = &[
     ColumnSpec { name: "type", ty: ColumnType::Utf8, nullable: false },
 ];
 
+/// Columns of `images`, in parquet field order.
+pub const IMAGES: &[ColumnSpec] = &[
+    ColumnSpec { name: "id", ty: ColumnType::Int32, nullable: false },
+    ColumnSpec { name: "content", ty: ColumnType::Binary, nullable: false },
+    ColumnSpec { name: "hash", ty: ColumnType::Utf8, nullable: false },
+    ColumnSpec { name: "mime_type", ty: ColumnType::Utf8, nullable: false },
+];
+
 /// Columns of `model`, in parquet field order.
 pub const MODEL: &[ColumnSpec] = &[
     ColumnSpec { name: "path", ty: ColumnType::Utf8, nullable: false },
@@ -200,6 +208,24 @@ pub const STRUCTURAL_RESULTS: &[ColumnSpec] = &[
     ColumnSpec { name: "value_text", ty: ColumnType::Utf8, nullable: true },
 ];
 
+/// Columns of `textured_materials`, in parquet field order.
+pub const TEXTURED_MATERIALS: &[ColumnSpec] = &[
+    ColumnSpec { name: "id", ty: ColumnType::Int32, nullable: false },
+    ColumnSpec { name: "name", ty: ColumnType::Utf8, nullable: true },
+    ColumnSpec { name: "diffuse_texture", ty: ColumnType::Int32, nullable: false },
+    ColumnSpec { name: "roughness_texture", ty: ColumnType::Int32, nullable: true },
+    ColumnSpec { name: "metalness_texture", ty: ColumnType::Int32, nullable: true },
+];
+
+/// Columns of `textures`, in parquet field order.
+pub const TEXTURES: &[ColumnSpec] = &[
+    ColumnSpec { name: "id", ty: ColumnType::Int32, nullable: false },
+    ColumnSpec { name: "image", ty: ColumnType::Int32, nullable: false },
+    ColumnSpec { name: "transform", ty: ColumnType::Utf8, nullable: true },
+    ColumnSpec { name: "wrap_u", ty: ColumnType::Int32, nullable: true },
+    ColumnSpec { name: "wrap_v", ty: ColumnType::Int32, nullable: true },
+];
+
 /// Columns of `type_eav`, in parquet field order.
 pub const TYPE_EAV: &[ColumnSpec] = &[
     ColumnSpec { name: "type_index", ty: ColumnType::Int32, nullable: false },
@@ -222,6 +248,7 @@ pub const BY_TABLE: &[(&str, &[ColumnSpec])] = &[
     ("camera_views", CAMERA_VIEWS),
     ("eav", EAV),
     ("geometries", GEOMETRIES),
+    ("images", IMAGES),
     ("model", MODEL),
     ("nodes", NODES),
     ("object_type", OBJECT_TYPE),
@@ -234,6 +261,8 @@ pub const BY_TABLE: &[(&str, &[ColumnSpec])] = &[
     ("revit_warnings", REVIT_WARNINGS),
     ("scene_views", SCENE_VIEWS),
     ("structural_results", STRUCTURAL_RESULTS),
+    ("textured_materials", TEXTURED_MATERIALS),
+    ("textures", TEXTURES),
     ("type_eav", TYPE_EAV),
     ("types", TYPES),
 ];
