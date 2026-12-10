@@ -180,7 +180,7 @@ check(nmw.stderr.includes('every target is a MATERIAL node'), 'failure names the
 // 10. healthy textured material: geometry 0 → textured material 0 → textures → image.
 const TEXTURED = `INSERT INTO objects VALUES (0, 'a');
    INSERT INTO geometries VALUES (0, '\\x00'::BLOB, 'g0', 'mesh'), (1, '\\x01'::BLOB, 'g1', '3dm');
-   INSERT INTO images VALUES (0, '\\x89PNG'::BLOB, 'h0', 'image/png'), (1, '\\xFFD8'::BLOB, 'h1', 'image/jpeg');
+   INSERT INTO images VALUES (0, '\\x89PNG'::BLOB, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'image/png'), (1, '\\xFFD8'::BLOB, 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'image/jpeg');
    INSERT INTO textures VALUES (0, 0, NULL, NULL, NULL), (1, 1, '2,0,0.5,0,2,0,0,0,1', 1, 2);
    INSERT INTO textured_materials VALUES (0, 'Brick', 0, 1, NULL);`
 const goodTextured = join(tmp, 'good-textured')
@@ -200,7 +200,12 @@ for (const [name, sql, rule] of [
   ['textured-bad-wrap', `UPDATE textures SET wrap_u = 7 WHERE id = 1;`, 'wrap_u / wrap_v are live wrap modes'],
   ['textured-bad-transform', `UPDATE textures SET transform = '1,0,0,0,1,0' WHERE id = 1;`, 'textures.transform is NULL or 9 numbers'],
   ['textured-sparse-ids', `UPDATE textures SET id = 4 WHERE id = 1; UPDATE textured_materials SET roughness_texture = 4;`, 'textures.id: dense contiguous K-space'],
-  ['textured-duplicate-hash', `UPDATE images SET hash = 'h0';`, 'images.hash is unique']
+  ['textured-bad-transform-element', `UPDATE textures SET transform = '1,0,0,0,1,0,0,0,x' WHERE id = 1;`, 'textures.transform is NULL or 9 numbers'],
+  ['textured-bad-transform-empty', `UPDATE textures SET transform = '1,,0,0,1,0,0,0,1' WHERE id = 1;`, 'textures.transform is NULL or 9 numbers'],
+  ['textured-bad-transform-nan', `UPDATE textures SET transform = '1,0,0,0,1,0,0,0,nan' WHERE id = 1;`, 'textures.transform is NULL or 9 numbers'],
+  ['textured-duplicate-hash', `UPDATE images SET hash = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';`, 'images.hash is unique'],
+  ['textured-bad-hash', `UPDATE images SET hash = upper(hash) WHERE id = 1;`, 'images.hash is 64 lowercase hex characters'],
+  ['textured-bad-mime-type', `UPDATE images SET mime_type = 'png' WHERE id = 1;`, 'images.mime_type is an image media type']
 ]) {
   const dir = join(tmp, name)
   writeBundle(dir, `${TEXTURED}\n   ${sql}`, TEXTURE_FILES)

@@ -278,7 +278,9 @@ if (present('relations') && present('nodes')) {
       `SELECT count(*) AS bad FROM ${pq('textures')}
        WHERE transform IS NOT NULL
          AND (len(string_split(transform, ',')) <> 9
-              OR TRY_CAST('[' || transform || ']' AS DOUBLE[]) IS NULL)`
+              OR TRY_CAST('[' || transform || ']' AS DOUBLE[]) IS NULL
+              OR list_count(TRY_CAST('[' || transform || ']' AS DOUBLE[])) <> 9
+              OR NOT isfinite(list_sum(TRY_CAST('[' || transform || ']' AS DOUBLE[]))))`
     )
     check(
       Number(t.bad) === 0,
@@ -293,6 +295,22 @@ if (present('relations') && present('nodes')) {
       Number(h.n) === Number(h.d),
       'images.hash is unique (content-hash deduped)' +
         (Number(h.n) !== Number(h.d) ? ` — ${h.n} rows, ${h.d} distinct` : '')
+    )
+    const hx = one(
+      `SELECT count(*) AS bad FROM ${pq('images')} WHERE NOT regexp_full_match(hash, '[0-9a-f]{64}')`
+    )
+    check(
+      Number(hx.bad) === 0,
+      'images.hash is 64 lowercase hex characters (SHA-256)' +
+        (Number(hx.bad) ? ` — ${hx.bad} malformed` : '')
+    )
+    const mt = one(
+      `SELECT count(*) AS bad FROM ${pq('images')}
+       WHERE NOT regexp_full_match(mime_type, 'image/[a-z0-9][a-z0-9.+-]*')`
+    )
+    check(
+      Number(mt.bad) === 0,
+      'images.mime_type is an image media type' + (Number(mt.bad) ? ` — ${mt.bad} malformed` : '')
     )
   }
 
