@@ -96,3 +96,29 @@ export type RevitView = {
   sheetPlacements: number | null
   orientation: string | null
 }
+
+/** One `textured_materials` row, in column order. */
+export type TexturedMaterial = {
+  id: number
+  name: string | null
+  diffuseTexture: number
+  roughnessTexture: number | null
+  metalnessTexture: number | null
+}
+
+/** One `textures` row, in column order. */
+export type Texture = {
+  id: number
+  image: number
+  transform: string | null
+  wrapU: number | null
+  wrapV: number | null
+}
+
+/** One `images` row, in column order. */
+export type Image = {
+  id: number
+  content: Uint8Array
+  hash: string
+  mimeType: string
+}

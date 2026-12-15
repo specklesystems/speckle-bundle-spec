@@ -19,7 +19,7 @@ packages/rust/            speckle-bundle-spec — Cargo.toml + src/ (generated m
 scripts/                  release gate, artifact build, consumer smoke (what CI runs)
 GLOSSARY.md               glossary — the ubiquitous language of the bundle
 docs/reference.md         human reference (generated)
-docs/adr/                 architecture decision records: 0001 nodes, 0002 executable SQL, 0003 generated schemas + validation, 0004 registry packages (pointer to the atlas spec)
+docs/adr/                 architecture decision records: 0001 nodes, 0002 executable SQL, 0003 generated schemas + validation, 0004 registry packages (pointer to the atlas spec), 0005 textures outside nodes
 docs/rationale/           long-form "why" essays (hand-written; link to the reference)
 tests/                    spec invariants, validator, query-conformance runner, release gate
 ```

@@ -60,6 +60,15 @@ public static class BundleCols
         public const int ColumnCount = 4;
     }
 
+    public static class Images
+    {
+        public const int Id = 0;
+        public const int Content = 1;
+        public const int Hash = 2;
+        public const int MimeType = 3;
+        public const int ColumnCount = 4;
+    }
+
     public static class Model
     {
         public const int Path = 0;
@@ -202,6 +211,26 @@ public static class BundleCols
         public const int Value = 9;
         public const int ValueText = 10;
         public const int ColumnCount = 11;
+    }
+
+    public static class TexturedMaterials
+    {
+        public const int Id = 0;
+        public const int Name = 1;
+        public const int DiffuseTexture = 2;
+        public const int RoughnessTexture = 3;
+        public const int MetalnessTexture = 4;
+        public const int ColumnCount = 5;
+    }
+
+    public static class Textures
+    {
+        public const int Id = 0;
+        public const int Image = 1;
+        public const int Transform = 2;
+        public const int WrapU = 3;
+        public const int WrapV = 4;
+        public const int ColumnCount = 5;
     }
 
     public static class TypeEav

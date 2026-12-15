@@ -8,6 +8,7 @@ import {
   GENERATED_HEADER,
   relTypes,
   nodeKinds,
+  wrapModes,
   schemaVersion
 } from './lib/duck.mjs'
 
@@ -25,6 +26,10 @@ export function emitCpp() {
     .join('\n')
   const kindEnum = live(kinds)
     .map((k) => `  ${k.name} = ${k.id},`)
+    .join('\n')
+
+  const wrapEnum = live(wrapModes())
+    .map((w) => `  ${w.name} = ${w.id},`)
     .join('\n')
 
   const relRows = shipped(rels)
@@ -52,6 +57,11 @@ ${relEnum}
 
 enum class NodeKind : int {
 ${kindEnum}
+};
+
+// Values of textures.wrap_u / wrap_v.
+enum class WrapMode : int {
+${wrapEnum}
 };
 
 struct RelTypeRow { int id; const char* name; const char* src_ns; const char* dst_ns; const char* status; };

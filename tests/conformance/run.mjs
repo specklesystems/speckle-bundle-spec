@@ -3,6 +3,7 @@
 import {
   relTypes,
   nodeKinds,
+  wrapModes,
   query,
   schemaVersion,
   SEMVER_RE
@@ -32,7 +33,7 @@ check(catalogColumns('node_kinds')[0] === 'kind', 'node_kinds primary key is the
 
 // 'geometry|instance' entered the vocabulary with the HAS_MATERIAL src broadening
 // (ENG-8849): placement-painted materials make the src a geometry K or an INSTANCE node K.
-const NS = new Set(['object', 'node', 'geometry', 'geometry|object', 'geometry|instance'])
+const NS = new Set(['object', 'node', 'geometry', 'geometry|object', 'geometry|instance', 'textured_material'])
 const ORD = new Set(['ordinal', 'scope', null])
 const STATUS = new Set(['live', 'reserved', 'retired'])
 
@@ -92,12 +93,19 @@ check(unknown.length === 0, `node_kinds.columns names only real nodes columns${u
 
 // 7. Every table the row-record emitter names is real: codegen builds a caller-facing
 // record from its columns, so a renamed or dropped table must break the build.
-const rowTables = ['structural_results', 'property_set_definitions', 'camera_views', 'revit_warnings', 'revit_external_links', 'revit_views'];
+const rowTables = ['structural_results', 'property_set_definitions', 'camera_views', 'revit_warnings', 'revit_external_links', 'revit_views', 'textured_materials', 'textures', 'images'];
 const missingTables = rowTables.filter((t) => catalogColumns(t).length === 0);
 check(
   missingTables.length === 0,
   `row-record tables all exist in the DDL${missingTables.length ? ` (missing: ${missingTables.join(', ')})` : ''}`
 );
+
+// 7b. wrap_modes: unique ids, valid statuses, and REPEAT is 0 — the value a NULL
+// textures.wrap_u / wrap_v stands for.
+const wraps = wrapModes()
+check(new Set(wraps.map((w) => w.id)).size === wraps.length, 'wrap-mode ids are unique')
+check(wraps.every((w) => STATUS.has(w.status)), 'every wrap-mode status ∈ {live,reserved,retired}')
+check(wraps.find((w) => w.name === 'REPEAT')?.id === 0, 'REPEAT is wrap mode 0')
 
 // 8. emitted_by only references known producers.
 const PRODUCERS = new Set([

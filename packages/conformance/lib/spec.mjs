@@ -51,6 +51,9 @@ export function createSpec(sqlPath) {
        FROM node_kinds ORDER BY kind`
     )
 
+  const wrapModes = () =>
+    query(`SELECT mode AS id, name, status, description FROM wrap_modes ORDER BY mode`)
+
   const bundleFiles = () =>
     query(
       `SELECT ord, name, file_pattern, file_glob, sharded, required, self_describing, description
@@ -63,7 +66,7 @@ export function createSpec(sqlPath) {
       `SELECT table_name, column_name, data_type, is_nullable, comment
        FROM duckdb_columns()
        WHERE database_name = 'memory' AND schema_name = 'main'
-         AND table_name NOT IN ('rel_types','node_kinds','bundle_files','meta')
+         AND table_name NOT IN ('rel_types','node_kinds','wrap_modes','bundle_files','meta')
        ORDER BY table_name, column_index`
     )
 
@@ -74,7 +77,7 @@ export function createSpec(sqlPath) {
     return v
   }
 
-  return { query, relTypes, nodeKinds, bundleFiles, tableColumns, schemaVersion }
+  return { query, relTypes, nodeKinds, wrapModes, bundleFiles, tableColumns, schemaVersion }
 }
 
 /** The spec as shipped in the `@speckle/bundle-spec` version this package depends on. */

@@ -21,3 +21,12 @@ public sealed record RevitExternalLink(string Kind, string ElementId, string? Na
 
 /// <summary>One <c>revit_views</c> row, in column order. Columns: <c>element_id</c>, <c>name</c>, <c>view_type</c>, <c>is_template</c>, <c>view_template_id</c>, <c>sheet_number</c>, <c>sheet_placements</c>, <c>orientation</c>.</summary>
 public sealed record RevitView(string ElementId, string? Name, string ViewType, bool IsTemplate, string? ViewTemplateId = null, string? SheetNumber = null, int? SheetPlacements = null, string? Orientation = null);
+
+/// <summary>One <c>textured_materials</c> row, in column order. Columns: <c>id</c>, <c>name</c>, <c>diffuse_texture</c>, <c>roughness_texture</c>, <c>metalness_texture</c>.</summary>
+public sealed record TexturedMaterial(int Id, string? Name, int DiffuseTexture, int? RoughnessTexture = null, int? MetalnessTexture = null);
+
+/// <summary>One <c>textures</c> row, in column order. Columns: <c>id</c>, <c>image</c>, <c>transform</c>, <c>wrap_u</c>, <c>wrap_v</c>.</summary>
+public sealed record Texture(int Id, int Image, string? Transform = null, int? WrapU = null, int? WrapV = null);
+
+/// <summary>One <c>images</c> row, in column order. Columns: <c>id</c>, <c>content</c>, <c>hash</c>, <c>mime_type</c>.</summary>
+public sealed record Image(int Id, byte[] Content, string Hash, string MimeType);

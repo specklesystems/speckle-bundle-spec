@@ -40,6 +40,7 @@ class Rel(IntEnum):
     NODE_HAS_MATERIAL = 28
     NODE_HAS_COLOR = 29
     CENTERLINE = 30
+    HAS_TEXTURED_MATERIAL = 31
 
 
 class NodeKind(IntEnum):
@@ -51,6 +52,14 @@ class NodeKind(IntEnum):
     COLOR = 4
     LEVEL = 5
     CONTAINER = 7
+
+
+class WrapMode(IntEnum):
+    """Values of textures.wrap_u / wrap_v."""
+
+    REPEAT = 0
+    CLAMP = 1
+    MIRRORED_REPEAT = 2
 
 
 class RelTypeRow(NamedTuple):
@@ -102,6 +111,7 @@ REL_TYPES: list[RelTypeRow] = [
     RelTypeRow(28, "NODE_HAS_MATERIAL", "node", "node", "live", None),
     RelTypeRow(29, "NODE_HAS_COLOR", "node", "node", "live", None),
     RelTypeRow(30, "CENTERLINE", "object", "geometry", "live", "ordinal"),
+    RelTypeRow(31, "HAS_TEXTURED_MATERIAL", "geometry", "textured_material", "live", None),
 ]
 
 NODE_KINDS: list[NodeKindRow] = [

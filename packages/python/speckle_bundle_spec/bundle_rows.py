@@ -114,3 +114,35 @@ class RevitView:
     sheet_number: str | None = None
     sheet_placements: int | None = None
     orientation: str | None = None
+
+
+@dataclass(frozen=True)
+class TexturedMaterial:
+    """One textured_materials row, in column order."""
+
+    id: int
+    name: str | None
+    diffuse_texture: int
+    roughness_texture: int | None = None
+    metalness_texture: int | None = None
+
+
+@dataclass(frozen=True)
+class Texture:
+    """One textures row, in column order."""
+
+    id: int
+    image: int
+    transform: str | None = None
+    wrap_u: int | None = None
+    wrap_v: int | None = None
+
+
+@dataclass(frozen=True)
+class Image:
+    """One images row, in column order."""
+
+    id: int
+    content: bytes
+    hash: str
+    mime_type: str

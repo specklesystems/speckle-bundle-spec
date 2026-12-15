@@ -7,6 +7,7 @@ import {
   GENERATED_HEADER,
   relTypes,
   nodeKinds,
+  wrapModes,
   tableColumns,
   schemaVersion
 } from './lib/duck.mjs'
@@ -25,6 +26,10 @@ export function emitTs() {
     .join('\n')
   const kindEnum = live(kinds)
     .map((k) => `  ${k.name}: ${k.id},`)
+    .join('\n')
+
+  const wrapEnum = live(wrapModes())
+    .map((w) => `  ${w.name}: ${w.id},`)
     .join('\n')
 
   const relMeta = rels
@@ -50,6 +55,8 @@ export function emitTs() {
     `export type RelName = keyof typeof Rel\n\n` +
     `/** Live node-kind ids. */\nexport const NodeKind = {\n${kindEnum}\n} as const\n` +
     `export type NodeKindName = keyof typeof NodeKind\n\n` +
+    `/** Values of textures.wrap_u / wrap_v. */\nexport const WrapMode = {\n${wrapEnum}\n} as const\n` +
+    `export type WrapModeName = keyof typeof WrapMode\n\n` +
     `export type RelTypeMeta = {\n  id: number\n  name: string\n  srcNs: string | null\n  dstNs: string | null\n  status: 'live' | 'reserved' | 'retired'\n  ordSemantics: string | null\n}\n` +
     `/** Full catalog incl. reserved/retired (retired kept so ids are never reused). */\n` +
     `export const REL_TYPES: readonly RelTypeMeta[] = [\n${relMeta}\n]\n\n` +

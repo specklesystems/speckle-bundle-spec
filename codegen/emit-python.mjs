@@ -8,6 +8,7 @@ import {
   GENERATED_HEADER,
   relTypes,
   nodeKinds,
+  wrapModes,
   schemaVersion
 } from './lib/duck.mjs'
 
@@ -24,6 +25,10 @@ export function emitPython() {
     .join('\n')
   const kindEnum = live(kinds)
     .map((k) => `    ${k.name} = ${k.id}`)
+    .join('\n')
+
+  const wrapEnum = live(wrapModes())
+    .map((w) => `    ${w.name} = ${w.id}`)
     .join('\n')
 
   // Full catalog incl. reserved/retired (retired kept so ids are never reused) — the
@@ -62,6 +67,12 @@ class NodeKind(IntEnum):
     """Live node-kind ids (synthetic envelope nodes)."""
 
 ${kindEnum}
+
+
+class WrapMode(IntEnum):
+    """Values of textures.wrap_u / wrap_v."""
+
+${wrapEnum}
 
 
 class RelTypeRow(NamedTuple):

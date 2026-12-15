@@ -54,6 +54,14 @@ inline constexpr int type = 3;
 inline constexpr int columnCount = 4;
 }  // namespace bundlespec::col::geometries
 
+namespace bundlespec::col::images {
+inline constexpr int id = 0;
+inline constexpr int content = 1;
+inline constexpr int hash = 2;
+inline constexpr int mime_type = 3;
+inline constexpr int columnCount = 4;
+}  // namespace bundlespec::col::images
+
 namespace bundlespec::col::model {
 inline constexpr int path = 0;
 inline constexpr int value_string = 1;
@@ -185,6 +193,24 @@ inline constexpr int value = 9;
 inline constexpr int value_text = 10;
 inline constexpr int columnCount = 11;
 }  // namespace bundlespec::col::structural_results
+
+namespace bundlespec::col::textured_materials {
+inline constexpr int id = 0;
+inline constexpr int name = 1;
+inline constexpr int diffuse_texture = 2;
+inline constexpr int roughness_texture = 3;
+inline constexpr int metalness_texture = 4;
+inline constexpr int columnCount = 5;
+}  // namespace bundlespec::col::textured_materials
+
+namespace bundlespec::col::textures {
+inline constexpr int id = 0;
+inline constexpr int image = 1;
+inline constexpr int transform = 2;
+inline constexpr int wrap_u = 3;
+inline constexpr int wrap_v = 4;
+inline constexpr int columnCount = 5;
+}  // namespace bundlespec::col::textures
 
 namespace bundlespec::col::type_eav {
 inline constexpr int type_index = 0;

@@ -3,6 +3,27 @@
 Schema versions track `meta.schema_version` in `spec/bundle-spec.sql` — the semver
 of every package this repo publishes (see `VERSIONING.md`).
 
+## unreleased (schema_version 1.6.0, additive)
+
+- Textured materials. Three optional tables, each its own file:
+  `textured_materials` (`{base}.envelope.textured_materials.parquet`), `textures`
+  (`{base}.envelope.textures.parquet`) and `images` (`{base}.images.parquet`, not
+  sharded). A textured material names one texture per input (`diffuse_texture`
+  required, `roughness_texture`, `metalness_texture`); a texture is an image plus a
+  row-major 3x3 UV `transform` and a wrap mode per axis; an image is the encoded file
+  (`image/png` or `image/jpeg`), deduped by `hash`. Opacity is the diffuse image's
+  alpha channel. UV origin is bottom-left. `nodes` is unchanged (ADR-0005).
+- Rel 31 `HAS_TEXTURED_MATERIAL` (geometry → textured material), with a new
+  namespace value `textured_material` for `dst_ns`. Mesh geometry only: there is no
+  object, instance or container twin. Independent of `HAS_MATERIAL`.
+- The references between the three tables are dense-K columns, not relations.
+- `wrap_modes` catalogue (`0 REPEAT`, `1 CLAMP`, `2 MIRRORED_REPEAT`), generated as a
+  `WrapMode` enum in every language. It is not shipped in the bundle.
+- Validator: the three `id` columns are dense K-spaces; `*_texture`, `textures.image`
+  and rel 31 `dst` must resolve; wrap values must be live modes; `transform` is NULL
+  or 9 numbers; `images.hash` is unique; rel 31 `src` is a mesh; at most one textured material per geometry.
+- Consumers that switch on `dst_ns` must accept `textured_material`.
+
 ## schema_version 1.5.3 — LEVEL elevation is optional
 
 - `node_kinds.columns` for LEVEL becomes `name?,elevation?`. 1.2.0 marked it mandatory,

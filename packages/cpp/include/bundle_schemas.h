@@ -61,6 +61,16 @@ inline std::shared_ptr<arrow::Schema> geometriesSchema() {
   });
 }
 
+// images
+inline std::shared_ptr<arrow::Schema> imagesSchema() {
+  return arrow::schema({
+      arrow::field("id", arrow::int32()),
+      arrow::field("content", arrow::binary()),
+      arrow::field("hash", arrow::utf8()),
+      arrow::field("mime_type", arrow::utf8())
+  });
+}
+
 // model
 inline std::shared_ptr<arrow::Schema> modelSchema() {
   return arrow::schema({
@@ -214,6 +224,28 @@ inline std::shared_ptr<arrow::Schema> structuralResultsSchema() {
       arrow::field("step", arrow::int32()),
       arrow::field("value", arrow::float64()),
       arrow::field("value_text", arrow::utf8())
+  });
+}
+
+// textured_materials
+inline std::shared_ptr<arrow::Schema> texturedMaterialsSchema() {
+  return arrow::schema({
+      arrow::field("id", arrow::int32()),
+      arrow::field("name", arrow::utf8()),
+      arrow::field("diffuse_texture", arrow::int32()),
+      arrow::field("roughness_texture", arrow::int32()),
+      arrow::field("metalness_texture", arrow::int32())
+  });
+}
+
+// textures
+inline std::shared_ptr<arrow::Schema> texturesSchema() {
+  return arrow::schema({
+      arrow::field("id", arrow::int32()),
+      arrow::field("image", arrow::int32()),
+      arrow::field("transform", arrow::utf8()),
+      arrow::field("wrap_u", arrow::int32()),
+      arrow::field("wrap_v", arrow::int32())
   });
 }
 

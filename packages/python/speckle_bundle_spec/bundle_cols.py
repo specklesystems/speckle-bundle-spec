@@ -59,6 +59,16 @@ class GEOMETRIES:
     COLUMN_COUNT = 4
 
 
+class IMAGES:
+    """Column indices of the images table (spec order)."""
+
+    ID = 0
+    CONTENT = 1
+    HASH = 2
+    MIME_TYPE = 3
+    COLUMN_COUNT = 4
+
+
 class MODEL:
     """Column indices of the model table (spec order)."""
 
@@ -213,6 +223,28 @@ class STRUCTURAL_RESULTS:
     VALUE = 9
     VALUE_TEXT = 10
     COLUMN_COUNT = 11
+
+
+class TEXTURED_MATERIALS:
+    """Column indices of the textured_materials table (spec order)."""
+
+    ID = 0
+    NAME = 1
+    DIFFUSE_TEXTURE = 2
+    ROUGHNESS_TEXTURE = 3
+    METALNESS_TEXTURE = 4
+    COLUMN_COUNT = 5
+
+
+class TEXTURES:
+    """Column indices of the textures table (spec order)."""
+
+    ID = 0
+    IMAGE = 1
+    TRANSFORM = 2
+    WRAP_U = 3
+    WRAP_V = 4
+    COLUMN_COUNT = 5
 
 
 class TYPE_EAV:

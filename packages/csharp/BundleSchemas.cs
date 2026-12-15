@@ -67,6 +67,14 @@ public static class BundleSchemas
         new("type", ArrowType.Utf8, false),
     };
 
+    public static readonly ColumnSpec[] Images =
+    {
+        new("id", ArrowType.Int32, false),
+        new("content", ArrowType.Binary, false),
+        new("hash", ArrowType.Utf8, false),
+        new("mime_type", ArrowType.Utf8, false),
+    };
+
     public static readonly ColumnSpec[] Model =
     {
         new("path", ArrowType.Utf8, false),
@@ -199,6 +207,24 @@ public static class BundleSchemas
         new("value_text", ArrowType.Utf8, true),
     };
 
+    public static readonly ColumnSpec[] TexturedMaterials =
+    {
+        new("id", ArrowType.Int32, false),
+        new("name", ArrowType.Utf8, true),
+        new("diffuse_texture", ArrowType.Int32, false),
+        new("roughness_texture", ArrowType.Int32, true),
+        new("metalness_texture", ArrowType.Int32, true),
+    };
+
+    public static readonly ColumnSpec[] Textures =
+    {
+        new("id", ArrowType.Int32, false),
+        new("image", ArrowType.Int32, false),
+        new("transform", ArrowType.Utf8, true),
+        new("wrap_u", ArrowType.Int32, true),
+        new("wrap_v", ArrowType.Int32, true),
+    };
+
     public static readonly ColumnSpec[] TypeEav =
     {
         new("type_index", ArrowType.Int32, false),
@@ -222,6 +248,7 @@ public static class BundleSchemas
         ["camera_views"] = CameraViews,
         ["eav"] = Eav,
         ["geometries"] = Geometries,
+        ["images"] = Images,
         ["model"] = Model,
         ["nodes"] = Nodes,
         ["object_type"] = ObjectType,
@@ -234,6 +261,8 @@ public static class BundleSchemas
         ["revit_warnings"] = RevitWarnings,
         ["scene_views"] = SceneViews,
         ["structural_results"] = StructuralResults,
+        ["textured_materials"] = TexturedMaterials,
+        ["textures"] = Textures,
         ["type_eav"] = TypeEav,
         ["types"] = Types,
         };

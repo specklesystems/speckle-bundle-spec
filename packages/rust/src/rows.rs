@@ -103,3 +103,32 @@ pub struct RevitView {
     pub sheet_placements: Option<i32>,
     pub orientation: Option<String>,
 }
+
+/// One `textured_materials` row, in column order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TexturedMaterial {
+    pub id: i32,
+    pub name: Option<String>,
+    pub diffuse_texture: i32,
+    pub roughness_texture: Option<i32>,
+    pub metalness_texture: Option<i32>,
+}
+
+/// One `textures` row, in column order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Texture {
+    pub id: i32,
+    pub image: i32,
+    pub transform: Option<String>,
+    pub wrap_u: Option<i32>,
+    pub wrap_v: Option<i32>,
+}
+
+/// One `images` row, in column order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Image {
+    pub id: i32,
+    pub content: Vec<u8>,
+    pub hash: String,
+    pub mime_type: String,
+}

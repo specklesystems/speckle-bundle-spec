@@ -13,6 +13,9 @@ const ROW_TABLES = {
   revit_warnings: 'RevitWarning',
   revit_external_links: 'RevitExternalLink',
   revit_views: 'RevitView',
+  textured_materials: 'TexturedMaterial',
+  textures: 'Texture',
+  images: 'Image',
 }
 
 /** Row tables as { table, typeName, fields: [{ column, duckType, optional, defaulted, comment }] }. */
