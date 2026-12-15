@@ -13,8 +13,8 @@ relations.
 
 A textured material is independent of a MATERIAL node. Geometry may carry
 `HAS_MATERIAL`, `HAS_TEXTURED_MATERIAL`, both or neither; nothing is multiplied or
-tinted across the two, and a consumer picks one to draw. If tinting is ever wanted, the
-tint goes on `textures` or `textured_materials`.
+tinted across the two, and a consumer picks one to draw. Tinting is out of scope:
+[ADR-0006](0006-no-tint-colour-for-textures.md).
 
 ## Why not columns on nodes
 
