@@ -132,6 +132,18 @@ pub mod revit_external_links {
     pub const COLUMN_COUNT: usize = 8;
 }
 
+pub mod revit_families {
+    pub const ELEMENT_ID: usize = 0;
+    pub const NAME: usize = 1;
+    pub const CATEGORY: usize = 2;
+    pub const IS_IN_PLACE: usize = 3;
+    pub const IS_BUILT_IN: usize = 4;
+    pub const TYPE_COUNT: usize = 5;
+    pub const HAS_INSTANCES: usize = 6;
+    pub const ESTIMATED_BYTES: usize = 7;
+    pub const COLUMN_COUNT: usize = 8;
+}
+
 pub mod revit_views {
     pub const ELEMENT_ID: usize = 0;
     pub const NAME: usize = 1;
@@ -141,7 +153,10 @@ pub mod revit_views {
     pub const SHEET_NUMBER: usize = 5;
     pub const SHEET_PLACEMENTS: usize = 6;
     pub const ORIENTATION: usize = 7;
-    pub const COLUMN_COUNT: usize = 8;
+    pub const ON_SHEET: usize = 8;
+    pub const HAS_TITLE_BLOCK: usize = 9;
+    pub const HAS_CONTENT: usize = 10;
+    pub const COLUMN_COUNT: usize = 11;
 }
 
 pub mod revit_warnings {

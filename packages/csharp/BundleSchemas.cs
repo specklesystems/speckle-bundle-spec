@@ -149,6 +149,18 @@ public static class BundleSchemas
         new("source_path", ArrowType.Utf8, true),
     };
 
+    public static readonly ColumnSpec[] RevitFamilies =
+    {
+        new("element_id", ArrowType.Utf8, false),
+        new("name", ArrowType.Utf8, true),
+        new("category", ArrowType.Utf8, true),
+        new("is_in_place", ArrowType.Boolean, false),
+        new("is_built_in", ArrowType.Boolean, true),
+        new("type_count", ArrowType.Int32, true),
+        new("has_instances", ArrowType.Boolean, true),
+        new("estimated_bytes", ArrowType.Int64, true),
+    };
+
     public static readonly ColumnSpec[] RevitViews =
     {
         new("element_id", ArrowType.Utf8, false),
@@ -159,6 +171,9 @@ public static class BundleSchemas
         new("sheet_number", ArrowType.Utf8, true),
         new("sheet_placements", ArrowType.Int32, true),
         new("orientation", ArrowType.Utf8, true),
+        new("on_sheet", ArrowType.Boolean, true),
+        new("has_title_block", ArrowType.Boolean, true),
+        new("has_content", ArrowType.Boolean, true),
     };
 
     public static readonly ColumnSpec[] RevitWarnings =
@@ -230,6 +245,7 @@ public static class BundleSchemas
         ["property_set_definitions"] = PropertySetDefinitions,
         ["relations"] = Relations,
         ["revit_external_links"] = RevitExternalLinks,
+        ["revit_families"] = RevitFamilies,
         ["revit_views"] = RevitViews,
         ["revit_warnings"] = RevitWarnings,
         ["scene_views"] = SceneViews,

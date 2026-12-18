@@ -125,6 +125,16 @@ BY_TABLE: dict[str, list[ColumnSpec]] = {
         ColumnSpec("transform", "string", True),
         ColumnSpec("source_path", "string", True),
     ],
+    "revit_families": [
+        ColumnSpec("element_id", "string", False),
+        ColumnSpec("name", "string", True),
+        ColumnSpec("category", "string", True),
+        ColumnSpec("is_in_place", "bool", False),
+        ColumnSpec("is_built_in", "bool", True),
+        ColumnSpec("type_count", "int32", True),
+        ColumnSpec("has_instances", "bool", True),
+        ColumnSpec("estimated_bytes", "int64", True),
+    ],
     "revit_views": [
         ColumnSpec("element_id", "string", False),
         ColumnSpec("name", "string", True),
@@ -134,6 +144,9 @@ BY_TABLE: dict[str, list[ColumnSpec]] = {
         ColumnSpec("sheet_number", "string", True),
         ColumnSpec("sheet_placements", "int32", True),
         ColumnSpec("orientation", "string", True),
+        ColumnSpec("on_sheet", "bool", True),
+        ColumnSpec("has_title_block", "bool", True),
+        ColumnSpec("has_content", "bool", True),
     ],
     "revit_warnings": [
         ColumnSpec("warning_index", "int32", False),

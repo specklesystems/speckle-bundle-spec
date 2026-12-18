@@ -157,6 +157,20 @@ class REVIT_EXTERNAL_LINKS:
     COLUMN_COUNT = 8
 
 
+class REVIT_FAMILIES:
+    """Column indices of the revit_families table (spec order)."""
+
+    ELEMENT_ID = 0
+    NAME = 1
+    CATEGORY = 2
+    IS_IN_PLACE = 3
+    IS_BUILT_IN = 4
+    TYPE_COUNT = 5
+    HAS_INSTANCES = 6
+    ESTIMATED_BYTES = 7
+    COLUMN_COUNT = 8
+
+
 class REVIT_VIEWS:
     """Column indices of the revit_views table (spec order)."""
 
@@ -168,7 +182,10 @@ class REVIT_VIEWS:
     SHEET_NUMBER = 5
     SHEET_PLACEMENTS = 6
     ORIENTATION = 7
-    COLUMN_COUNT = 8
+    ON_SHEET = 8
+    HAS_TITLE_BLOCK = 9
+    HAS_CONTENT = 10
+    COLUMN_COUNT = 11
 
 
 class REVIT_WARNINGS:

@@ -102,6 +102,21 @@ struct RevitView {
   std::optional<std::string> sheet_number;
   std::optional<int32_t> sheet_placements;
   std::optional<std::string> orientation;
+  std::optional<bool> on_sheet;
+  std::optional<bool> has_title_block;
+  std::optional<bool> has_content;
+};
+
+// One revit_families row, in column order.
+struct RevitFamily {
+  std::string element_id;
+  std::optional<std::string> name;
+  std::optional<std::string> category;
+  bool is_in_place;
+  std::optional<bool> is_built_in;
+  std::optional<int32_t> type_count;
+  std::optional<bool> has_instances;
+  std::optional<int64_t> estimated_bytes;
 };
 
 }  // namespace bundlespec

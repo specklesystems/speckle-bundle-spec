@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════════
---  Speckle bundle format — SINGLE SOURCE OF TRUTH   (schema_version 1.5.3)
+--  Speckle bundle format — SINGLE SOURCE OF TRUTH   (schema_version 1.5.4)
 -- ════════════════════════════════════════════════════════════════════════════
 --  This file IS the spec. It is executable DuckDB SQL:
 --    • CREATE TABLE …            → the shape of every parquet in the bundle
@@ -35,7 +35,7 @@
 -- schema_version is the semver of this spec (== package.json version) so one string, not two numbers, names the vocabulary.
 CREATE TABLE meta (schema_version VARCHAR NOT NULL, produced_by VARCHAR NOT NULL,
                    producer_version VARCHAR, sdk_name VARCHAR, sdk_version VARCHAR, migrated_from_schema_version INTEGER);
-INSERT INTO meta VALUES ('1.5.3', 'speckle-bundle-spec', NULL, NULL, NULL, NULL);
+INSERT INTO meta VALUES ('1.5.4', 'speckle-bundle-spec', NULL, NULL, NULL, NULL);
 COMMENT ON COLUMN meta.schema_version IS 'Semver of the spec this bundle was written against; equals the speckle-bundle-spec package version.';
 
 -- ════════════════════════════════════════════════════════════════════════════
@@ -286,6 +286,24 @@ COMMENT ON COLUMN property_set_definitions.applies_to IS 'Csv of host entity-typ
 --  (dimensions with at least one segment whose value is replaced by text), revisionClouds,
 --  revisions, viewFilters, scopeBoxes, sheetSets, parts, masses (mass instances). The views
 --  themselves are the `revit_views` file.
+--  Drafting, resource and content counts (ENG-12256), value_double, same rules. Each one
+--  is written only when the producer is certain of it: a count the producer could not
+--  finish is absent, never a lower number. Rows that list the items say which:
+--    viewsOffSheets (= revit_views rows with on_sheet false), viewsWithoutTemplate
+--    (views, schedules included, with no view_template_id), unassignedViewTemplates
+--    (templates no view applies), sheetsWithTitleBlockOnly (has_title_block and not
+--    has_content), sheetsWithoutTitleBlock (sheets with has_title_block false);
+--    lineStyles (line styles of the Lines category, built-in and user-made), fillPatterns,
+--    linePatterns, designOptions, designOptionSets, rasterImages (placed raster images),
+--    pdfPages (placed PDF pages), pointCloudInstances, coordinationModelInstances,
+--    topographyLinkInstances; unplacedRooms, unplacedAreas, unplacedSpaces (not placed
+--    in the model: the authoring tool's "Not Placed");
+--    familiesWithoutInstances (= revit_families rows with has_instances false),
+--    modelTypesWithoutInstances, annotationTypesWithoutInstances (types of model /
+--    annotation categories that no element in the document uses). An element whose type
+--    the producer could not resolve does not count as a use.
+--  The "without instances" counts are candidates for review, not what the authoring tool's
+--  Purge Unused would remove: purge also follows references this format does not record.
 --  Project information (ENG-11117): `projectInfo.<parameter name>` rows carry the document's
 --  project information parameters (built-in and shared), one row per parameter that has a
 --  value, unit as on eav rows.
@@ -370,7 +388,10 @@ CREATE TABLE revit_views (
   view_template_id  VARCHAR,
   sheet_number      VARCHAR,
   sheet_placements  INTEGER,
-  orientation       VARCHAR
+  orientation       VARCHAR,
+  on_sheet          BOOLEAN,
+  has_title_block   BOOLEAN,
+  has_content       BOOLEAN
 );
 COMMENT ON TABLE revit_views IS 'Optional: the source document''s views, view templates and sheets, one row per element; is_template rows = modelHealth.viewTemplates, other DrawingSheet rows = modelHealth.sheets, the rest = modelHealth.views.';
 COMMENT ON COLUMN revit_views.element_id IS 'Producer-native element id of the view (Revit ElementId, as text). view_template_id refers to rows by this id.';
@@ -381,6 +402,34 @@ COMMENT ON COLUMN revit_views.view_template_id IS 'element_id of the view templa
 COMMENT ON COLUMN revit_views.sheet_number IS 'DrawingSheet only: the sheet number.';
 COMMENT ON COLUMN revit_views.sheet_placements IS 'How many sheet viewports show this view (0 = on no sheet). NULL for sheets and templates, and for view types a sheet shows by other means than a viewport (schedules).';
 COMMENT ON COLUMN revit_views.orientation IS 'Plan views only: project_north | true_north, the view''s Orientation setting. NULL for other view types.';
+COMMENT ON COLUMN revit_views.on_sheet IS 'Views and schedules: whether any sheet shows it (a viewport, or a schedule placed on a sheet); false rows = modelHealth.viewsOffSheets (ENG-12256). NULL for sheets and templates, when the producer could not tell, and in bundles written before the column existed.';
+COMMENT ON COLUMN revit_views.has_title_block IS 'DrawingSheet only: whether a title block is placed on the sheet (ENG-12256). NULL for other rows, when the producer could not tell, and in bundles written before the column existed.';
+COMMENT ON COLUMN revit_views.has_content IS 'DrawingSheet only: whether the sheet shows anything besides its title block — a viewport, a schedule, or an element drawn on the sheet (ENG-12256). NULL for other rows, when the producer could not tell, and in bundles written before the column existed.';
+
+-- ── revit_families (optional, the families defined in the source file) ──────
+--  One row per family the document defines, loadable and in-place, so the rows reproduce
+--  modelHealth.loadableFamilies and inPlaceFamilies. Lets a check rank families by size and
+--  list families by category or without instances (ENG-12256). Families are referenced by
+--  element id: a family is not an exported object.
+CREATE TABLE revit_families (
+  element_id      VARCHAR NOT NULL,
+  name            VARCHAR,
+  category        VARCHAR,
+  is_in_place     BOOLEAN NOT NULL,
+  is_built_in     BOOLEAN,
+  type_count      INTEGER,
+  has_instances   BOOLEAN,
+  estimated_bytes BIGINT
+);
+COMMENT ON TABLE revit_families IS 'Optional: the source document''s families, loadable (built-in ones included) and in-place, one row per family; is_in_place rows = modelHealth.inPlaceFamilies, the rest = modelHealth.loadableFamilies, has_instances false rows = modelHealth.familiesWithoutInstances.';
+COMMENT ON COLUMN revit_families.element_id IS 'Producer-native element id of the family (Revit ElementId, as text).';
+COMMENT ON COLUMN revit_families.name IS 'Family name as shown in the project browser.';
+COMMENT ON COLUMN revit_families.category IS 'Built-in category of the family (Revit OST_* enum name); NULL for non-built-in categories and when the producer could not tell.';
+COMMENT ON COLUMN revit_families.is_in_place IS 'True for an in-place family, modelled in the project rather than loaded.';
+COMMENT ON COLUMN revit_families.is_built_in IS 'True for a family the authoring tool provides rather than one a user loaded or created (Revit: not user-created; e.g. system mullion profiles). Users cannot delete these. False for in-place families; NULL when the producer could not tell.';
+COMMENT ON COLUMN revit_families.type_count IS 'How many types the family defines; NULL when the producer could not tell.';
+COMMENT ON COLUMN revit_families.has_instances IS 'Whether an element in the document uses one of the family''s types; an element whose type the producer could not resolve does not count as a use. A candidate signal, not Revit''s Purge Unused. NULL when the producer could not tell which family a type belongs to.';
+COMMENT ON COLUMN revit_families.estimated_bytes IS 'Estimated compressed size of the family''s definition inside the source file, in bytes: an estimate of what the family adds to the file, not the size of the family file on its own. NULL for in-place and built-in families and when the producer could not tell.';
 
 -- ════════════════════════════════════════════════════════════════════════════
 --  PART 2 — semantic catalogs (data). These tables carry the vocabulary AND its
@@ -495,4 +544,5 @@ INSERT INTO bundle_files VALUES
   (17, 'model', '{base}.eav.model.parquet', '{base}.eav.model.parquet', false, false, false, 'OPTIONAL model/document-scoped attributes (object-less eav rows: Revit/Civil3D/Grasshopper document settings, project info). Home of the reference-point record: referencePoint.kind/.transform/.units (see meta header comment) and the model health counts: modelHealth.* (see the model table comment).'),
   (18, 'revit_warnings', '{base}.eav.revit_warnings.parquet', '{base}.eav.revit_warnings.parquet', false, false, false, 'OPTIONAL authoring-tool warnings persisted in the source document, one row per (warning, offending element), with the tool''s display text (FEA-576).'),
   (19, 'revit_external_links', '{base}.eav.revit_external_links.parquet', '{base}.eav.revit_external_links.parquet', false, false, false, 'OPTIONAL external files the source document links or imports (linked models, linked/imported CAD), one row per placed instance (FEA-576).'),
-  (20, 'revit_views', '{base}.eav.revit_views.parquet', '{base}.eav.revit_views.parquet', false, false, false, 'OPTIONAL the source document''s views, view templates and sheets, one row per element, matching the modelHealth view counts (ENG-11116).');
+  (20, 'revit_views', '{base}.eav.revit_views.parquet', '{base}.eav.revit_views.parquet', false, false, false, 'OPTIONAL the source document''s views, view templates and sheets, one row per element, matching the modelHealth view counts (ENG-11116).'),
+  (21, 'revit_families', '{base}.eav.revit_families.parquet', '{base}.eav.revit_families.parquet', false, false, false, 'OPTIONAL the source document''s families, loadable and in-place, one row per family, matching the modelHealth family counts (ENG-12256).');

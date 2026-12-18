@@ -95,4 +95,19 @@ export type RevitView = {
   sheetNumber: string | null
   sheetPlacements: number | null
   orientation: string | null
+  onSheet: boolean | null
+  hasTitleBlock: boolean | null
+  hasContent: boolean | null
+}
+
+/** One `revit_families` row, in column order. */
+export type RevitFamily = {
+  elementId: string
+  name: string | null
+  category: string | null
+  isInPlace: boolean
+  isBuiltIn: boolean | null
+  typeCount: number | null
+  hasInstances: boolean | null
+  estimatedBytes: number | null
 }
