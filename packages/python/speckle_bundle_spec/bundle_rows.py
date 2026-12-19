@@ -114,3 +114,20 @@ class RevitView:
     sheet_number: str | None = None
     sheet_placements: int | None = None
     orientation: str | None = None
+    on_sheet: bool | None = None
+    has_title_block: bool | None = None
+    has_content: bool | None = None
+
+
+@dataclass(frozen=True)
+class RevitFamily:
+    """One revit_families row, in column order."""
+
+    element_id: str
+    name: str | None
+    category: str | None
+    is_in_place: bool
+    is_built_in: bool | None = None
+    type_count: int | None = None
+    has_instances: bool | None = None
+    estimated_bytes: int | None = None

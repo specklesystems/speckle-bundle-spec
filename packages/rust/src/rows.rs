@@ -102,4 +102,20 @@ pub struct RevitView {
     pub sheet_number: Option<String>,
     pub sheet_placements: Option<i32>,
     pub orientation: Option<String>,
+    pub on_sheet: Option<bool>,
+    pub has_title_block: Option<bool>,
+    pub has_content: Option<bool>,
+}
+
+/// One `revit_families` row, in column order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RevitFamily {
+    pub element_id: String,
+    pub name: Option<String>,
+    pub category: Option<String>,
+    pub is_in_place: bool,
+    pub is_built_in: Option<bool>,
+    pub type_count: Option<i32>,
+    pub has_instances: Option<bool>,
+    pub estimated_bytes: Option<i64>,
 }

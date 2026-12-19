@@ -159,6 +159,20 @@ inline std::shared_ptr<arrow::Schema> revitExternalLinksSchema() {
   });
 }
 
+// revit_families
+inline std::shared_ptr<arrow::Schema> revitFamiliesSchema() {
+  return arrow::schema({
+      arrow::field("element_id", arrow::utf8()),
+      arrow::field("name", arrow::utf8()),
+      arrow::field("category", arrow::utf8()),
+      arrow::field("is_in_place", arrow::boolean()),
+      arrow::field("is_built_in", arrow::boolean()),
+      arrow::field("type_count", arrow::int32()),
+      arrow::field("has_instances", arrow::boolean()),
+      arrow::field("estimated_bytes", arrow::int64())
+  });
+}
+
 // revit_views
 inline std::shared_ptr<arrow::Schema> revitViewsSchema() {
   return arrow::schema({
@@ -169,7 +183,10 @@ inline std::shared_ptr<arrow::Schema> revitViewsSchema() {
       arrow::field("view_template_id", arrow::utf8()),
       arrow::field("sheet_number", arrow::utf8()),
       arrow::field("sheet_placements", arrow::int32()),
-      arrow::field("orientation", arrow::utf8())
+      arrow::field("orientation", arrow::utf8()),
+      arrow::field("on_sheet", arrow::boolean()),
+      arrow::field("has_title_block", arrow::boolean()),
+      arrow::field("has_content", arrow::boolean())
   });
 }
 

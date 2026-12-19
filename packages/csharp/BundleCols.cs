@@ -150,6 +150,19 @@ public static class BundleCols
         public const int ColumnCount = 8;
     }
 
+    public static class RevitFamilies
+    {
+        public const int ElementId = 0;
+        public const int Name = 1;
+        public const int Category = 2;
+        public const int IsInPlace = 3;
+        public const int IsBuiltIn = 4;
+        public const int TypeCount = 5;
+        public const int HasInstances = 6;
+        public const int EstimatedBytes = 7;
+        public const int ColumnCount = 8;
+    }
+
     public static class RevitViews
     {
         public const int ElementId = 0;
@@ -160,7 +173,10 @@ public static class BundleCols
         public const int SheetNumber = 5;
         public const int SheetPlacements = 6;
         public const int Orientation = 7;
-        public const int ColumnCount = 8;
+        public const int OnSheet = 8;
+        public const int HasTitleBlock = 9;
+        public const int HasContent = 10;
+        public const int ColumnCount = 11;
     }
 
     public static class RevitWarnings

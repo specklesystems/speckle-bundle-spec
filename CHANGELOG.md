@@ -3,6 +3,35 @@
 Schema versions track `meta.schema_version` in `spec/bundle-spec.sql` — the semver
 of every package this repo publishes (see `VERSIONING.md`).
 
+## schema_version 1.5.4 — more model health: view and sheet flags, revit_families (additive)
+
+Released as a patch by decision, although `VERSIONING.md` makes an additive change a minor:
+a 1.5.x reader can meet the new file and columns. Writers pin exactly and adopt it as
+they would a minor.
+
+The model health a customer checklist asks for, from the Rust rvextract (ENG-12256).
+Rules for every model health fact: `docs/rationale/model-health.md`.
+
+- `model` gains documented `modelHealth.*` rows, no schema change: `viewsOffSheets`,
+  `viewsWithoutTemplate`, `unassignedViewTemplates`, `sheetsWithTitleBlockOnly`,
+  `sheetsWithoutTitleBlock`, `lineStyles`, `fillPatterns`, `linePatterns`,
+  `designOptions`, `designOptionSets`, `rasterImages`, `pdfPages`, `pointCloudInstances`,
+  `coordinationModelInstances`, `topographyLinkInstances`, `unplacedRooms`,
+  `unplacedAreas`, `unplacedSpaces`, `familiesWithoutInstances`,
+  `modelTypesWithoutInstances`, `annotationTypesWithoutInstances`. A count the producer
+  could not finish is left out, never written lower.
+- `revit_views` gains `on_sheet` (views and schedules), `has_title_block` and
+  `has_content` (sheets), appended and nullable, so its rows reproduce `viewsOffSheets`
+  and the two sheet counts. Schedules needed `on_sheet`: their `sheet_placements` is NULL,
+  so counting `sheet_placements = 0` misses unplaced schedules.
+- New optional file `revit_families` (`{base}.eav.revit_families.parquet`): one row per
+  family, loadable and in-place, with category, whether it is built in, type count, whether any element uses it,
+  and the estimated size of its definition in the file. Its rows reproduce
+  `loadableFamilies`, `inPlaceFamilies` and `familiesWithoutInstances`; largest families
+  and families per category are queries on it.
+- Additive: every new file and column is optional. Older bundles lack them; a reader
+  treats absent as NULL.
+
 ## schema_version 1.5.3 — LEVEL elevation is optional
 
 - `node_kinds.columns` for LEVEL becomes `name?,elevation?`. 1.2.0 marked it mandatory,

@@ -1,5 +1,5 @@
 <!-- GENERATED FROM spec/bundle-spec.sql — DO NOT EDIT. Run npm run generate. -->
-# Speckle bundle format — reference (schema_version 1.5.3)
+# Speckle bundle format — reference (schema_version 1.5.4)
 
 Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/rationale/`.
 
@@ -74,6 +74,7 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | `revit_warnings` | `{base}.eav.revit_warnings.parquet` | no | no | no | OPTIONAL authoring-tool warnings persisted in the source document, one row per (warning, offending element), with the tool's display text (FEA-576). |
 | `revit_external_links` | `{base}.eav.revit_external_links.parquet` | no | no | no | OPTIONAL external files the source document links or imports (linked models, linked/imported CAD), one row per placed instance (FEA-576). |
 | `revit_views` | `{base}.eav.revit_views.parquet` | no | no | no | OPTIONAL the source document's views, view templates and sheets, one row per element, matching the modelHealth view counts (ENG-11116). |
+| `revit_families` | `{base}.eav.revit_families.parquet` | no | no | no | OPTIONAL the source document's families, loadable and in-place, one row per family, matching the modelHealth family counts (ENG-12256). |
 
 ## Table shapes
 
@@ -217,6 +218,19 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | transform | VARCHAR | rvt_link: the placement's total transform, link internal coordinates to host internal coordinates, row-major 4x4 as CSV like nodes.transform, translation in the unit of the model row modelPlacement.units (ENG-11122). NULL for cad_link / cad_import and in bundles written before the column existed. |
 | source_path | VARCHAR | rvt_link: where the linked file supplied for this placement is stored at its source, as that source names it (Autodesk Docs: Autodesk Docs://<hub>/<project>/<folder path>/<file name>, as Revit shows a cloud link with the hub added). NULL when the file was not supplied, the source has no path for it, for cad_link / cad_import, and in bundles written before the column existed. |
 
+### `revit_families`
+
+| column | type | note |
+|---|---|---|
+| element_id | VARCHAR | Producer-native element id of the family (Revit ElementId, as text). |
+| name | VARCHAR | Family name as shown in the project browser. |
+| category | VARCHAR | Built-in category of the family (Revit OST_* enum name); NULL for non-built-in categories and when the producer could not tell. |
+| is_in_place | BOOLEAN | True for an in-place family, modelled in the project rather than loaded. |
+| is_built_in | BOOLEAN | True for a family the authoring tool provides rather than one a user loaded or created (Revit: not user-created; e.g. system mullion profiles). Users cannot delete these. False for in-place families; NULL when the producer could not tell. |
+| type_count | INTEGER | How many types the family defines; NULL when the producer could not tell. |
+| has_instances | BOOLEAN | Whether an element in the document uses one of the family's types; an element whose type the producer could not resolve does not count as a use. A candidate signal, not Revit's Purge Unused. NULL when the producer could not tell which family a type belongs to. |
+| estimated_bytes | BIGINT | Estimated compressed size of the family's definition inside the source file, in bytes: an estimate of what the family adds to the file, not the size of the family file on its own. NULL for in-place and built-in families and when the producer could not tell. |
+
 ### `revit_views`
 
 | column | type | note |
@@ -229,6 +243,9 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | sheet_number | VARCHAR | DrawingSheet only: the sheet number. |
 | sheet_placements | INTEGER | How many sheet viewports show this view (0 = on no sheet). NULL for sheets and templates, and for view types a sheet shows by other means than a viewport (schedules). |
 | orientation | VARCHAR | Plan views only: project_north \| true_north, the view's Orientation setting. NULL for other view types. |
+| on_sheet | BOOLEAN | Views and schedules: whether any sheet shows it (a viewport, or a schedule placed on a sheet); false rows = modelHealth.viewsOffSheets (ENG-12256). NULL for sheets and templates, when the producer could not tell, and in bundles written before the column existed. |
+| has_title_block | BOOLEAN | DrawingSheet only: whether a title block is placed on the sheet (ENG-12256). NULL for other rows, when the producer could not tell, and in bundles written before the column existed. |
+| has_content | BOOLEAN | DrawingSheet only: whether the sheet shows anything besides its title block — a viewport, a schedule, or an element drawn on the sheet (ENG-12256). NULL for other rows, when the producer could not tell, and in bundles written before the column existed. |
 
 ### `revit_warnings`
 

@@ -136,6 +136,18 @@ inline constexpr int source_path = 7;
 inline constexpr int columnCount = 8;
 }  // namespace bundlespec::col::revit_external_links
 
+namespace bundlespec::col::revit_families {
+inline constexpr int element_id = 0;
+inline constexpr int name = 1;
+inline constexpr int category = 2;
+inline constexpr int is_in_place = 3;
+inline constexpr int is_built_in = 4;
+inline constexpr int type_count = 5;
+inline constexpr int has_instances = 6;
+inline constexpr int estimated_bytes = 7;
+inline constexpr int columnCount = 8;
+}  // namespace bundlespec::col::revit_families
+
 namespace bundlespec::col::revit_views {
 inline constexpr int element_id = 0;
 inline constexpr int name = 1;
@@ -145,7 +157,10 @@ inline constexpr int view_template_id = 4;
 inline constexpr int sheet_number = 5;
 inline constexpr int sheet_placements = 6;
 inline constexpr int orientation = 7;
-inline constexpr int columnCount = 8;
+inline constexpr int on_sheet = 8;
+inline constexpr int has_title_block = 9;
+inline constexpr int has_content = 10;
+inline constexpr int columnCount = 11;
 }  // namespace bundlespec::col::revit_views
 
 namespace bundlespec::col::revit_warnings {

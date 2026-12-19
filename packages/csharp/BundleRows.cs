@@ -19,5 +19,8 @@ public sealed record RevitWarning(int WarningIndex, string WarningClass, int? Wa
 /// <summary>One <c>revit_external_links</c> row, in column order. Columns: <c>kind</c>, <c>element_id</c>, <c>name</c>, <c>view_specific</c>, <c>is_included</c>, <c>workset</c>, <c>transform</c>, <c>source_path</c>.</summary>
 public sealed record RevitExternalLink(string Kind, string ElementId, string? Name, bool ViewSpecific, bool? IsIncluded = null, string? Workset = null, string? Transform = null, string? SourcePath = null);
 
-/// <summary>One <c>revit_views</c> row, in column order. Columns: <c>element_id</c>, <c>name</c>, <c>view_type</c>, <c>is_template</c>, <c>view_template_id</c>, <c>sheet_number</c>, <c>sheet_placements</c>, <c>orientation</c>.</summary>
-public sealed record RevitView(string ElementId, string? Name, string ViewType, bool IsTemplate, string? ViewTemplateId = null, string? SheetNumber = null, int? SheetPlacements = null, string? Orientation = null);
+/// <summary>One <c>revit_views</c> row, in column order. Columns: <c>element_id</c>, <c>name</c>, <c>view_type</c>, <c>is_template</c>, <c>view_template_id</c>, <c>sheet_number</c>, <c>sheet_placements</c>, <c>orientation</c>, <c>on_sheet</c>, <c>has_title_block</c>, <c>has_content</c>.</summary>
+public sealed record RevitView(string ElementId, string? Name, string ViewType, bool IsTemplate, string? ViewTemplateId = null, string? SheetNumber = null, int? SheetPlacements = null, string? Orientation = null, bool? OnSheet = null, bool? HasTitleBlock = null, bool? HasContent = null);
+
+/// <summary>One <c>revit_families</c> row, in column order. Columns: <c>element_id</c>, <c>name</c>, <c>category</c>, <c>is_in_place</c>, <c>is_built_in</c>, <c>type_count</c>, <c>has_instances</c>, <c>estimated_bytes</c>.</summary>
+public sealed record RevitFamily(string ElementId, string? Name, string? Category, bool IsInPlace, bool? IsBuiltIn = null, int? TypeCount = null, bool? HasInstances = null, long? EstimatedBytes = null);

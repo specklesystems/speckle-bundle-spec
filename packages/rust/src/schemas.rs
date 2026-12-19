@@ -150,6 +150,18 @@ pub const REVIT_EXTERNAL_LINKS: &[ColumnSpec] = &[
     ColumnSpec { name: "source_path", ty: ColumnType::Utf8, nullable: true },
 ];
 
+/// Columns of `revit_families`, in parquet field order.
+pub const REVIT_FAMILIES: &[ColumnSpec] = &[
+    ColumnSpec { name: "element_id", ty: ColumnType::Utf8, nullable: false },
+    ColumnSpec { name: "name", ty: ColumnType::Utf8, nullable: true },
+    ColumnSpec { name: "category", ty: ColumnType::Utf8, nullable: true },
+    ColumnSpec { name: "is_in_place", ty: ColumnType::Boolean, nullable: false },
+    ColumnSpec { name: "is_built_in", ty: ColumnType::Boolean, nullable: true },
+    ColumnSpec { name: "type_count", ty: ColumnType::Int32, nullable: true },
+    ColumnSpec { name: "has_instances", ty: ColumnType::Boolean, nullable: true },
+    ColumnSpec { name: "estimated_bytes", ty: ColumnType::Int64, nullable: true },
+];
+
 /// Columns of `revit_views`, in parquet field order.
 pub const REVIT_VIEWS: &[ColumnSpec] = &[
     ColumnSpec { name: "element_id", ty: ColumnType::Utf8, nullable: false },
@@ -160,6 +172,9 @@ pub const REVIT_VIEWS: &[ColumnSpec] = &[
     ColumnSpec { name: "sheet_number", ty: ColumnType::Utf8, nullable: true },
     ColumnSpec { name: "sheet_placements", ty: ColumnType::Int32, nullable: true },
     ColumnSpec { name: "orientation", ty: ColumnType::Utf8, nullable: true },
+    ColumnSpec { name: "on_sheet", ty: ColumnType::Boolean, nullable: true },
+    ColumnSpec { name: "has_title_block", ty: ColumnType::Boolean, nullable: true },
+    ColumnSpec { name: "has_content", ty: ColumnType::Boolean, nullable: true },
 ];
 
 /// Columns of `revit_warnings`, in parquet field order.
@@ -230,6 +245,7 @@ pub const BY_TABLE: &[(&str, &[ColumnSpec])] = &[
     ("property_set_definitions", PROPERTY_SET_DEFINITIONS),
     ("relations", RELATIONS),
     ("revit_external_links", REVIT_EXTERNAL_LINKS),
+    ("revit_families", REVIT_FAMILIES),
     ("revit_views", REVIT_VIEWS),
     ("revit_warnings", REVIT_WARNINGS),
     ("scene_views", SCENE_VIEWS),
