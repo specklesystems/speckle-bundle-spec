@@ -3,6 +3,18 @@
 Schema versions track `meta.schema_version` in `spec/bundle-spec.sql` — the semver
 of every package this repo publishes (see `VERSIONING.md`).
 
+## schema_version 1.6.0 — the 1.5.4 additions under a minor number (no schema change)
+
+The same schema as 1.5.4, renumbered. 1.5.4 added an optional file and optional columns
+under a patch number, against `VERSIONING.md`: a consumer on a `1.5` range met the new
+file and `revit_views` columns without choosing to, and a `1.5.x` bundle no longer had one
+shape.
+1.6.0 is the number that change should have carried (ENG-12256).
+
+- No table, column, id or documented key differs from 1.5.4.
+- 1.5.4 stays published and is superseded: pin 1.6.0. A reader treats a bundle stamped
+  1.5.4 as it treats one stamped 1.6.0.
+
 ## schema_version 1.5.4 — more model health: view and sheet flags, revit_families (additive)
 
 Released as a patch by decision, although `VERSIONING.md` makes an additive change a minor:
