@@ -58,6 +58,8 @@ pub const EAV: &[ColumnSpec] = &[
     ColumnSpec { name: "value_boolean", ty: ColumnType::Boolean, nullable: true },
     ColumnSpec { name: "unit", ty: ColumnType::Utf8, nullable: true },
     ColumnSpec { name: "internal_definition_name", ty: ColumnType::Utf8, nullable: true },
+    ColumnSpec { name: "source_type", ty: ColumnType::Utf8, nullable: true },
+    ColumnSpec { name: "source_set", ty: ColumnType::Utf8, nullable: true },
 ];
 
 /// Columns of `geometries`, in parquet field order.
@@ -224,6 +226,8 @@ pub const TYPE_EAV: &[ColumnSpec] = &[
     ColumnSpec { name: "value_boolean", ty: ColumnType::Boolean, nullable: true },
     ColumnSpec { name: "unit", ty: ColumnType::Utf8, nullable: true },
     ColumnSpec { name: "internal_definition_name", ty: ColumnType::Utf8, nullable: true },
+    ColumnSpec { name: "source_type", ty: ColumnType::Utf8, nullable: true },
+    ColumnSpec { name: "source_set", ty: ColumnType::Utf8, nullable: true },
 ];
 
 /// Columns of `types`, in parquet field order.

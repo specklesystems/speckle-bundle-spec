@@ -36,7 +36,9 @@
       "value_double",
       "value_boolean",
       "unit",
-      "internal_definition_name"
+      "internal_definition_name",
+      "source_type",
+      "source_set"
     ],
     "types": [
       "type_index",
@@ -49,7 +51,9 @@
       "value_double",
       "value_boolean",
       "unit",
-      "internal_definition_name"
+      "internal_definition_name",
+      "source_type",
+      "source_set"
     ],
     "object_type": [
       "object_index",

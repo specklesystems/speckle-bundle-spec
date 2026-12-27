@@ -118,6 +118,8 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | value_boolean | BOOLEAN | · |
 | unit | VARCHAR | · |
 | internal_definition_name | VARCHAR | · |
+| source_type | VARCHAR | Type name as the source format writes it (for IFC, the IFC type of the value). NULL when the type is unknown. Other rows may be NULL, including quantities, attributes, and bundles written before the column existed (ENG-12349). |
+| source_set | VARCHAR | Original property-set name, written only when the flattened path does not show where the set name ends. NULL otherwise, and in bundles written before the column existed (ENG-12365). |
 
 ### `geometries`
 
@@ -299,6 +301,8 @@ Generated from `spec/bundle-spec.sql`. Rationale & design history live in `docs/
 | value_boolean | BOOLEAN | · |
 | unit | VARCHAR | · |
 | internal_definition_name | VARCHAR | · |
+| source_type | VARCHAR | Type name as the source format writes it (for IFC, the IFC type of the value). NULL when the type is unknown. Other rows may be NULL, including quantities, attributes, and bundles written before the column existed (ENG-12349). |
+| source_set | VARCHAR | Original property-set name, written only when the flattened path does not show where the set name ends. NULL otherwise, and in bundles written before the column existed (ENG-12365). |
 
 ### `types`
 

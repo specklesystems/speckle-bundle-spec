@@ -89,7 +89,7 @@ export const REL_TYPES: readonly RelTypeMeta[] = [
 /** Logical table → column names, generated from the DDL. */
 export const TABLES = {
   camera_views: ['view', 'name', 'is_default', 'ord', 'pos_x', 'pos_y', 'pos_z', 'forward_x', 'forward_y', 'forward_z', 'up_x', 'up_y', 'up_z', 'target_x', 'target_y', 'target_z', 'units', 'is_ortho', 'fov', 'lens_mm', 'ortho_height', 'aspect', 'near', 'far'],
-  eav: ['object_index', 'path_index', 'value_string', 'value_double', 'value_boolean', 'unit', 'internal_definition_name'],
+  eav: ['object_index', 'path_index', 'value_string', 'value_double', 'value_boolean', 'unit', 'internal_definition_name', 'source_type', 'source_set'],
   geometries: ['geometryIndex', 'content', 'id', 'type'],
   model: ['path', 'value_string', 'value_double', 'value_boolean', 'unit'],
   nodes: ['id', 'kind', 'name', 'def_ref', 'transform', 'units', 'subtype', 'argb', 'opacity', 'metalness', 'roughness', 'emissive', 'ior', 'elevation', 'gh_topology'],
@@ -104,6 +104,6 @@ export const TABLES = {
   revit_warnings: ['warning_index', 'warning_class', 'warning_type', 'warning_kind', 'failure_definition_id', 'description', 'element_id', 'element_application_id', 'element_category'],
   scene_views: ['view', 'name', 'is_default', 'ord', 'source', 'ref'],
   structural_results: ['object_index', 'element_name', 'location', 'result_type', 'load_case', 'component', 'position_label', 'station', 'step', 'value', 'value_text'],
-  type_eav: ['type_index', 'path_index', 'value_string', 'value_double', 'value_boolean', 'unit', 'internal_definition_name'],
+  type_eav: ['type_index', 'path_index', 'value_string', 'value_double', 'value_boolean', 'unit', 'internal_definition_name', 'source_type', 'source_set'],
   types: ['type_index', 'type_key'],
 } as const

@@ -34,28 +34,28 @@ SELECT 8 + k, 'Parameters.P' || (k + 1)::VARCHAR FROM range(25) t(k);
 
 -- Fixed per-object attributes: one string, one name, two unit-bearing doubles, one boolean.
 INSERT INTO eav
-SELECT i, 0, ['Walls', 'Doors', 'Windows', 'Floors'][(i % 4) + 1], NULL, NULL, NULL, NULL
+SELECT i, 0, ['Walls', 'Doors', 'Windows', 'Floors'][(i % 4) + 1], NULL, NULL, NULL, NULL, NULL, NULL
 FROM range(200) t(i);
 INSERT INTO eav
-SELECT i, 1, 'obj-' || lpad(i::VARCHAR, 4, '0'), NULL, NULL, NULL, NULL FROM range(200) t(i);
+SELECT i, 1, 'obj-' || lpad(i::VARCHAR, 4, '0'), NULL, NULL, NULL, NULL, NULL, NULL FROM range(200) t(i);
 INSERT INTO eav
-SELECT i, 2, NULL, i * 1.5, NULL, 'm2', NULL FROM range(200) t(i);
+SELECT i, 2, NULL, i * 1.5, NULL, 'm2', NULL, NULL, NULL FROM range(200) t(i);
 INSERT INTO eav
-SELECT i, 3, NULL, i * 0.25, NULL, 'm', NULL FROM range(200) t(i);
+SELECT i, 3, NULL, i * 0.25, NULL, 'm', NULL, NULL, NULL FROM range(200) t(i);
 INSERT INTO eav
-SELECT i, 4, NULL, NULL, i % 2 = 0, NULL, NULL FROM range(200) t(i);
+SELECT i, 4, NULL, NULL, i % 2 = 0, NULL, NULL, NULL, NULL FROM range(200) t(i);
 -- 25 numeric parameters per object: value = object_index * 100 + k (k = 1..25).
 INSERT INTO eav
-SELECT i, 8 + k, NULL, i * 100 + k + 1, NULL, NULL, 'PARAM_' || (k + 1)::VARCHAR
+SELECT i, 8 + k, NULL, i * 100 + k + 1, NULL, NULL, 'PARAM_' || (k + 1)::VARCHAR, NULL, NULL
 FROM range(200) o(i), range(25) p(k);
 
 INSERT INTO types SELECT t, 'type-' || t::VARCHAR FROM range(5) r(t);
 INSERT INTO type_eav
-SELECT t, 5, 'Type ' || t::VARCHAR, NULL, NULL, NULL, NULL FROM range(5) r(t);
+SELECT t, 5, 'Type ' || t::VARCHAR, NULL, NULL, NULL, NULL, NULL, NULL FROM range(5) r(t);
 INSERT INTO type_eav
-SELECT t, 6, 'FR' || (t * 30)::VARCHAR, NULL, NULL, NULL, NULL FROM range(5) r(t);
+SELECT t, 6, 'FR' || (t * 30)::VARCHAR, NULL, NULL, NULL, NULL, NULL, NULL FROM range(5) r(t);
 INSERT INTO type_eav
-SELECT t, 7, NULL, (t + 1) * 100, NULL, 'mm', NULL FROM range(5) r(t);
+SELECT t, 7, NULL, (t + 1) * 100, NULL, 'mm', NULL, NULL, NULL FROM range(5) r(t);
 INSERT INTO object_type SELECT i, i % 4 FROM range(199) t(i);
 
 -- nodes(id, kind, name, def_ref, transform, units, subtype, argb, opacity, metalness,

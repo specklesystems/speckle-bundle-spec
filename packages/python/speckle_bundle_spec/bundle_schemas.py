@@ -52,6 +52,8 @@ BY_TABLE: dict[str, list[ColumnSpec]] = {
         ColumnSpec("value_boolean", "bool", True),
         ColumnSpec("unit", "string", True),
         ColumnSpec("internal_definition_name", "string", True),
+        ColumnSpec("source_type", "string", True),
+        ColumnSpec("source_set", "string", True),
     ],
     "geometries": [
         ColumnSpec("geometryIndex", "int32", False),
@@ -188,6 +190,8 @@ BY_TABLE: dict[str, list[ColumnSpec]] = {
         ColumnSpec("value_boolean", "bool", True),
         ColumnSpec("unit", "string", True),
         ColumnSpec("internal_definition_name", "string", True),
+        ColumnSpec("source_type", "string", True),
+        ColumnSpec("source_set", "string", True),
     ],
     "types": [
         ColumnSpec("type_index", "int32", False),

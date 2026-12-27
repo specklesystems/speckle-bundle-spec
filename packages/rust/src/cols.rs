@@ -39,7 +39,9 @@ pub mod eav {
     pub const VALUE_BOOLEAN: usize = 4;
     pub const UNIT: usize = 5;
     pub const INTERNAL_DEFINITION_NAME: usize = 6;
-    pub const COLUMN_COUNT: usize = 7;
+    pub const SOURCE_TYPE: usize = 7;
+    pub const SOURCE_SET: usize = 8;
+    pub const COLUMN_COUNT: usize = 9;
 }
 
 pub mod geometries {
@@ -205,7 +207,9 @@ pub mod type_eav {
     pub const VALUE_BOOLEAN: usize = 4;
     pub const UNIT: usize = 5;
     pub const INTERNAL_DEFINITION_NAME: usize = 6;
-    pub const COLUMN_COUNT: usize = 7;
+    pub const SOURCE_TYPE: usize = 7;
+    pub const SOURCE_SET: usize = 8;
+    pub const COLUMN_COUNT: usize = 9;
 }
 
 pub mod types {

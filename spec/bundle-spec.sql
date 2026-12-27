@@ -66,10 +66,14 @@ CREATE TABLE eav (
   value_double             DOUBLE,
   value_boolean            BOOLEAN,
   unit                     VARCHAR,
-  internal_definition_name VARCHAR
+  internal_definition_name VARCHAR,
+  source_type              VARCHAR,
+  source_set               VARCHAR
 );
 COMMENT ON TABLE eav IS 'Per-object flattened attributes (entity-attribute-value). Unbounded, self-describing via paths.';
 COMMENT ON COLUMN eav.value_string IS 'Exactly one of value_string/value_double/value_boolean is set; consumer coalesces.';
+COMMENT ON COLUMN eav.source_type IS 'Type name as the source format writes it (for IFC, the IFC type of the value). NULL when the type is unknown. Other rows may be NULL, including quantities, attributes, and bundles written before the column existed (ENG-12349).';
+COMMENT ON COLUMN eav.source_set IS 'Original property-set name, written only when the flattened path does not show where the set name ends. NULL otherwise, and in bundles written before the column existed (ENG-12365).';
 
 CREATE TABLE types (
   type_index INTEGER NOT NULL,
@@ -84,9 +88,13 @@ CREATE TABLE type_eav (
   value_double             DOUBLE,
   value_boolean            BOOLEAN,
   unit                     VARCHAR,
-  internal_definition_name VARCHAR
+  internal_definition_name VARCHAR,
+  source_type              VARCHAR,
+  source_set               VARCHAR
 );
 COMMENT ON TABLE type_eav IS 'Type-scoped attributes (same shape as eav, keyed by type_index).';
+COMMENT ON COLUMN type_eav.source_type IS 'Type name as the source format writes it (for IFC, the IFC type of the value). NULL when the type is unknown. Other rows may be NULL, including quantities, attributes, and bundles written before the column existed (ENG-12349).';
+COMMENT ON COLUMN type_eav.source_set IS 'Original property-set name, written only when the flattened path does not show where the set name ends. NULL otherwise, and in bundles written before the column existed (ENG-12365).';
 
 CREATE TABLE object_type (
   object_index INTEGER NOT NULL,

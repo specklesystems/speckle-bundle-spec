@@ -47,7 +47,9 @@ inline std::shared_ptr<arrow::Schema> eavSchema() {
       arrow::field("value_double", arrow::float64()),
       arrow::field("value_boolean", arrow::boolean()),
       arrow::field("unit", arrow::utf8()),
-      arrow::field("internal_definition_name", arrow::utf8())
+      arrow::field("internal_definition_name", arrow::utf8()),
+      arrow::field("source_type", arrow::utf8()),
+      arrow::field("source_set", arrow::utf8())
   });
 }
 
@@ -243,7 +245,9 @@ inline std::shared_ptr<arrow::Schema> typeEavSchema() {
       arrow::field("value_double", arrow::float64()),
       arrow::field("value_boolean", arrow::boolean()),
       arrow::field("unit", arrow::utf8()),
-      arrow::field("internal_definition_name", arrow::utf8())
+      arrow::field("internal_definition_name", arrow::utf8()),
+      arrow::field("source_type", arrow::utf8()),
+      arrow::field("source_set", arrow::utf8())
   });
 }
 

@@ -43,7 +43,9 @@ inline constexpr int value_double = 3;
 inline constexpr int value_boolean = 4;
 inline constexpr int unit = 5;
 inline constexpr int internal_definition_name = 6;
-inline constexpr int columnCount = 7;
+inline constexpr int source_type = 7;
+inline constexpr int source_set = 8;
+inline constexpr int columnCount = 9;
 }  // namespace bundlespec::col::eav
 
 namespace bundlespec::col::geometries {
@@ -209,7 +211,9 @@ inline constexpr int value_double = 3;
 inline constexpr int value_boolean = 4;
 inline constexpr int unit = 5;
 inline constexpr int internal_definition_name = 6;
-inline constexpr int columnCount = 7;
+inline constexpr int source_type = 7;
+inline constexpr int source_set = 8;
+inline constexpr int columnCount = 9;
 }  // namespace bundlespec::col::type_eav
 
 namespace bundlespec::col::types {
