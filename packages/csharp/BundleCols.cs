@@ -48,7 +48,9 @@ public static class BundleCols
         public const int ValueBoolean = 4;
         public const int Unit = 5;
         public const int InternalDefinitionName = 6;
-        public const int ColumnCount = 7;
+        public const int SourceType = 7;
+        public const int SourceSet = 8;
+        public const int ColumnCount = 9;
     }
 
     public static class Geometries
@@ -229,7 +231,9 @@ public static class BundleCols
         public const int ValueBoolean = 4;
         public const int Unit = 5;
         public const int InternalDefinitionName = 6;
-        public const int ColumnCount = 7;
+        public const int SourceType = 7;
+        public const int SourceSet = 8;
+        public const int ColumnCount = 9;
     }
 
     public static class Types

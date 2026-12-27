@@ -3,6 +3,10 @@
 Schema versions track `meta.schema_version` in `spec/bundle-spec.sql` — the semver
 of every package this repo publishes (see `VERSIONING.md`).
 
+## unreleased (schema_version 1.7.0, additive)
+
+- `eav` and `type_eav` gain nullable `source_type` and `source_set` (ENG-12349, ENG-12365). `source_type` is the type name as the source format writes it; NULL when unknown, and other rows may be NULL. `source_set` is the original property-set name, written only when the flattened path does not show where that name ends. Older bundles lack the columns; a reader that does not find them keeps today's behaviour.
+
 ## schema_version 1.6.0 — the 1.5.4 additions under a minor number (no schema change)
 
 The same schema as 1.5.4, renumbered. 1.5.4 added an optional file and optional columns

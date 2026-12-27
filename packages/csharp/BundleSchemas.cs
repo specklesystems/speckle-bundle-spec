@@ -57,6 +57,8 @@ public static class BundleSchemas
         new("value_boolean", ArrowType.Boolean, true),
         new("unit", ArrowType.Utf8, true),
         new("internal_definition_name", ArrowType.Utf8, true),
+        new("source_type", ArrowType.Utf8, true),
+        new("source_set", ArrowType.Utf8, true),
     };
 
     public static readonly ColumnSpec[] Geometries =
@@ -223,6 +225,8 @@ public static class BundleSchemas
         new("value_boolean", ArrowType.Boolean, true),
         new("unit", ArrowType.Utf8, true),
         new("internal_definition_name", ArrowType.Utf8, true),
+        new("source_type", ArrowType.Utf8, true),
+        new("source_set", ArrowType.Utf8, true),
     };
 
     public static readonly ColumnSpec[] Types =
